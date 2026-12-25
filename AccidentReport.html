@@ -69,6 +69,7 @@
                 <a href="AccidentReport.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold whitespace-nowrap">แดชบอร์ด</a>
                 <a href="AccidentReportForm.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">ฟอร์มรายงาน</a>
                 <a href="Newyear.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">7 วันอันตราย</a>
+            <a href="hotspots.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">แผนที่</a>
             </nav>
         </div>
     </header>
@@ -281,7 +282,10 @@
             if (!d || !d.includes('/')) return null;
             const parts = d.split('/');
             if (parts.length !== 3) return null;
-            return new Date(parts[2], parts[1] - 1, parts[0]);
+            let y = parseInt(parts[2], 10);
+            if (y > 2400) y -= 543; // รองรับปี พ.ศ. ที่กรอกปนมา
+            if (y < 2020 || y > 2035) return null;
+            return new Date(y, parts[1] - 1, parts[0]);
         }
 
         function parseAndMapData(text) {
