@@ -111,6 +111,30 @@
             </div>
         </div>
 
+        <!-- Severity L1-L5 Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
+            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-red-100 flex items-center justify-between">
+                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700">L1</span><div class="text-[11px] text-slate-400 mt-1">วิกฤต</div></div>
+                <span id="sevL1" class="text-2xl font-bold text-red-600">0</span>
+            </div>
+            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-pink-100 flex items-center justify-between">
+                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-pink-100 text-pink-700">L2</span><div class="text-[11px] text-slate-400 mt-1">ฉุกเฉินมาก</div></div>
+                <span id="sevL2" class="text-2xl font-bold text-pink-600">0</span>
+            </div>
+            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-amber-100 flex items-center justify-between">
+                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">L3</span><div class="text-[11px] text-slate-400 mt-1">เร่งด่วน</div></div>
+                <span id="sevL3" class="text-2xl font-bold text-amber-600">0</span>
+            </div>
+            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-emerald-100 flex items-center justify-between">
+                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">L4</span><div class="text-[11px] text-slate-400 mt-1">ไม่รุนแรง</div></div>
+                <span id="sevL4" class="text-2xl font-bold text-emerald-600">0</span>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">L5</span><div class="text-[11px] text-slate-400 mt-1">ทั่วไป</div></div>
+                <span id="sevL5" class="text-2xl font-bold text-slate-600">0</span>
+            </div>
+        </div>
+
         <!-- Charts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
@@ -162,11 +186,12 @@
                             <th class="px-6 py-4 font-bold">สถานที่</th>
                             <th class="px-6 py-4 font-bold">พาหนะ</th>
                             <th class="px-6 py-4 font-bold">คู่กรณี</th>
+                            <th class="px-6 py-4 font-bold">ระดับ</th>
                             <th class="px-6 py-4 font-bold">ผลการรักษา</th>
                         </tr>
                     </thead>
                     <tbody id="detailTableBody" class="text-sm text-slate-700 divide-y divide-slate-100">
-                        <tr><td colspan="6" class="px-6 py-12 text-center text-slate-400 italic">เตรียมพร้อมดึงข้อมูล...</td></tr>
+                        <tr><td colspan="7" class="px-6 py-12 text-center text-slate-400 italic">เตรียมพร้อมดึงข้อมูล...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -302,10 +327,32 @@
             );
         }
 
+        function normalizeSeverity(raw) {
+            const s = (raw || '').trim().toUpperCase();
+            const m = s.match(/L([1-5])/);
+            return m ? `L${m[1]}` : '';
+        }
+
+        function severityBadge(sev) {
+            const map = {
+                L1: 'bg-red-100 text-red-700 border-red-200',
+                L2: 'bg-pink-100 text-pink-700 border-pink-200',
+                L3: 'bg-amber-100 text-amber-800 border-amber-200',
+                L4: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+                L5: 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+            if (!sev || !map[sev]) return '<span class="text-slate-400 text-xs">-</span>';
+            return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${map[sev]}">${sev}</span>`;
+        }
+
+        function emptyStats() {
+            return { death: 0, home: 0, admit: 0, refer: 0, total: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0 };
+        }
+
         function processData(data) {
-            overallStatsStore = { death: 0, home: 0, admit: 0, refer: 0, total: 0 };
+            overallStatsStore = emptyStats();
             dailyStatsStore = {};
-            TARGET_DATES.forEach(d => dailyStatsStore[d] = { death: 0, home: 0, admit: 0, refer: 0, total: 0 });
+            TARGET_DATES.forEach(d => dailyStatsStore[d] = emptyStats());
 
             data.forEach(row => {
                 const dKey = findKey(row, ['วันที่', 'date', 'วัน']);
@@ -336,6 +383,13 @@
                         dailyStatsStore[matchedDate][type]++;
                         overallStatsStore[type]++;
                     }
+                    const sKey = findKey(row, ['ระดับความรุนแรง', 'ระดับ', 'severity', 'triage']);
+                    const sev = normalizeSeverity(sKey ? row[sKey] : '');
+                    row._severity = sev;
+                    if (sev) {
+                        dailyStatsStore[matchedDate][sev]++;
+                        overallStatsStore[sev]++;
+                    }
                     dailyStatsStore[matchedDate].total++;
                     overallStatsStore.total++;
                 }
@@ -351,6 +405,10 @@
             document.getElementById('totalHome').innerText = stats.home.toLocaleString();
             document.getElementById('totalAdmit').innerText = stats.admit.toLocaleString();
             document.getElementById('totalRefer').innerText = stats.refer.toLocaleString();
+            ['L1', 'L2', 'L3', 'L4', 'L5'].forEach(lvl => {
+                const el = document.getElementById(`sev${lvl}`);
+                if (el) el.innerText = (stats[lvl] || 0).toLocaleString();
+            });
 
             document.getElementById('viewLabel').innerText = currentView === 'all' ? 'ยอดรวมสะสม 7 วัน' : `ข้อมูลวันที่ ${currentView}`;
             document.getElementById('chartSubLabel').innerText = currentView === 'all' ? '(สะสมทั้งหมด)' : `(${currentView})`;
@@ -402,6 +460,7 @@
                                 <span class="bg-brand-50 text-brand-700 px-2 py-1 rounded-lg text-[10px] font-bold border border-brand-100">${row[vKey] || '-'}</span>
                             </td>
                             <td class="px-6 py-4 text-slate-500 text-xs">${row[oKey] || '-'}</td>
+                            <td class="px-6 py-4">${severityBadge(row._severity)}</td>
                             <td class="px-6 py-4">${badge}</td>
                         </tr>
                     `;
@@ -409,7 +468,7 @@
                 }
             });
 
-            tbody.innerHTML = html || '<tr><td colspan="6" class="px-6 py-12 text-center text-slate-400">ไม่พบข้อมูลที่ค้นหา</td></tr>';
+            tbody.innerHTML = html || '<tr><td colspan="7" class="px-6 py-12 text-center text-slate-400">ไม่พบข้อมูลที่ค้นหา</td></tr>';
             document.getElementById('rowCount').innerText = `${count} รายการ`;
         }
 

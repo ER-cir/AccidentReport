@@ -126,6 +126,53 @@
                 </div>
             </section>
 
+            <!-- Severity Summary Section (L1 - L5) -->
+            <section class="mb-6">
+                <h2 class="text-sm font-semibold text-slate-500 mb-3 uppercase tracking-wider">ระดับความรุนแรงสะสม (Triage L1–L5)</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 border-t-4 border-t-red-600">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700">L1</span>
+                            <span class="text-xs text-slate-400">วิกฤต</span>
+                        </div>
+                        <p id="sev-L1" class="text-3xl font-bold text-red-600 mt-2">0</p>
+                        <p id="sev-L1-today" class="text-xs text-slate-400 mt-1">วันนี้ 0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-pink-100 p-4 border-t-4 border-t-pink-600">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-pink-100 text-pink-700">L2</span>
+                            <span class="text-xs text-slate-400">ฉุกเฉินมาก</span>
+                        </div>
+                        <p id="sev-L2" class="text-3xl font-bold text-pink-600 mt-2">0</p>
+                        <p id="sev-L2-today" class="text-xs text-slate-400 mt-1">วันนี้ 0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-amber-100 p-4 border-t-4 border-t-amber-500">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">L3</span>
+                            <span class="text-xs text-slate-400">เร่งด่วน</span>
+                        </div>
+                        <p id="sev-L3" class="text-3xl font-bold text-amber-600 mt-2">0</p>
+                        <p id="sev-L3-today" class="text-xs text-slate-400 mt-1">วันนี้ 0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 border-t-4 border-t-emerald-600">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">L4</span>
+                            <span class="text-xs text-slate-400">ไม่รุนแรง</span>
+                        </div>
+                        <p id="sev-L4" class="text-3xl font-bold text-emerald-600 mt-2">0</p>
+                        <p id="sev-L4-today" class="text-xs text-slate-400 mt-1">วันนี้ 0</p>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 border-t-4 border-t-slate-500">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">L5</span>
+                            <span class="text-xs text-slate-400">ทั่วไป</span>
+                        </div>
+                        <p id="sev-L5" class="text-3xl font-bold text-slate-600 mt-2">0</p>
+                        <p id="sev-L5-today" class="text-xs text-slate-400 mt-1">วันนี้ 0</p>
+                    </div>
+                </div>
+            </section>
+
             <!-- Overall Summary Chart Section -->
             <section class="mb-6">
                 <div class="chart-container">
@@ -171,6 +218,14 @@
                         <input type="date" id="start-date-filter" class="p-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <label for="end-date-filter" class="text-sm text-slate-500">ถึงวันที่:</label>
                         <input type="date" id="end-date-filter" class="p-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <select id="severity-filter" class="p-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">ทุกระดับ</option>
+                            <option value="L1">L1 วิกฤต</option>
+                            <option value="L2">L2 ฉุกเฉินมาก</option>
+                            <option value="L3">L3 เร่งด่วน</option>
+                            <option value="L4">L4 ไม่รุนแรง</option>
+                            <option value="L5">L5 ทั่วไป</option>
+                        </select>
                         <input type="text" id="search-input" placeholder="ค้นหา..." class="w-full md:w-auto p-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <button id="clear-filter-btn" class="p-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium">ล้างตัวกรอง</button>
                     </div>
@@ -184,6 +239,7 @@
                                 <th class="p-3 font-semibold">เวร / ชื่อ-สกุล ผู้ประสบเหตุ</th>
                                 <th class="p-3 font-semibold">อายุ (ปี)</th>
                                 <th class="p-3 font-semibold">สถานที่เกิดเหตุ</th>
+                                <th class="p-3 font-semibold">ระดับ</th>
                                 <th class="p-3 font-semibold">ผลการรักษา</th>
                                 <th class="p-3 font-semibold text-center">เพิ่มเติม</th>
                             </tr>
@@ -215,6 +271,7 @@
                 <p><strong>สถานที่เกิดเหตุ:</strong> <span id="detail-location"></span></p>
                 <p><strong>พาหนะผู้บาดเจ็บ:</strong> <span id="detail-vehicle"></span></p>
                 <p><strong>พาหนะคู่กรณี:</strong> <span id="detail-other-vehicle"></span></p>
+                <p><strong>ระดับความรุนแรง:</strong> <span id="detail-severity"></span></p>
                 <p><strong>ผลการรักษา:</strong> <span id="detail-treatment"></span></p>
                 <p><strong>ผู้รายงาน:</strong> <span id="detail-reporter"></span></p>
                 <p><strong>หมายเหตุ:</strong> <span id="detail-notes"></span></p>
@@ -247,6 +304,7 @@
         const closeModalBtn = document.getElementById('close-modal-btn');
         const tableBody = document.getElementById('data-table-body');
         const searchInput = document.getElementById('search-input');
+        const severityFilterInput = document.getElementById('severity-filter');
         const startDateFilterInput = document.getElementById('start-date-filter');
         const endDateFilterInput = document.getElementById('end-date-filter');
         const clearFilterBtn = document.getElementById('clear-filter-btn');
@@ -288,12 +346,57 @@
             return new Date(y, parts[1] - 1, parts[0]);
         }
 
-        function parseAndMapData(text) {
-            const lines = text.trim().split('\n').slice(1);
+        function normalizeSeverity(raw) {
+            const s = (raw || '').trim().toUpperCase();
+            const m = s.match(/L([1-5])/);
+            return m ? `L${m[1]}` : '';
+        }
 
-            return lines.map(line => {
-                const values = line.match(/(\".*?\"|[^\",]+)(?=\s*,|\s*$)/g) || [];
-                const cleanedValues = values.map(v => v ? v.replace(/^\"|\"$/g, '').trim() : '');
+        function severityBadgeHtml(sev) {
+            const map = {
+                L1: 'bg-red-100 text-red-700 border-red-200',
+                L2: 'bg-pink-100 text-pink-700 border-pink-200',
+                L3: 'bg-amber-100 text-amber-800 border-amber-200',
+                L4: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+                L5: 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+            if (!sev || !map[sev]) return '<span class="text-slate-400 text-xs">-</span>';
+            return `<span class="px-2 py-0.5 text-xs font-bold rounded-full border ${map[sev]}">${sev}</span>`;
+        }
+
+        function parseCsvLine(line) {
+            const result = [];
+            let cell = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') { cell += '"'; i++; }
+                    else inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(cell.trim());
+                    cell = '';
+                } else {
+                    cell += ch;
+                }
+            }
+            result.push(cell.trim());
+            return result;
+        }
+
+        function parseAndMapData(text) {
+            const lines = text.trim().split(/\r?\n/);
+            if (lines.length < 2) return [];
+            const headers = parseCsvLine(lines[0]).map(h => h.trim());
+            const findCol = (keywords, fallbackIdx) => {
+                const idx = headers.findIndex(h => keywords.some(kw => h.toLowerCase().includes(kw.toLowerCase())));
+                return idx !== -1 ? idx : fallbackIdx;
+            };
+            const idxNotes = findCol(['หมายเหตุ', 'remarks', 'note'], 13);
+            const idxSeverity = findCol(['ระดับความรุนแรง', 'ระดับ', 'severity', 'triage'], 14);
+
+            return lines.slice(1).filter(l => l.trim()).map(line => {
+                const cleanedValues = parseCsvLine(line);
 
                 const date = cleanedValues[1] || 'N/A';
                 const time = cleanedValues[2] || 'N/A';
@@ -304,7 +407,8 @@
                 const patientVehicle = cleanedValues[9] || 'ไม่ระบุ';
                 const otherVehicle = cleanedValues[10] || 'ไม่ระบุ';
                 const reporter = cleanedValues[12] || 'ไม่ระบุ';
-                const notes = cleanedValues[15] || 'ไม่มี';
+                const notes = cleanedValues[idxNotes] || 'ไม่มี';
+                const severity = normalizeSeverity(cleanedValues[idxSeverity]);
                 const noIncident = notes.includes('ไม่มีเหตุในเวร');
 
                 const deceasedCount = treatment.includes('เสียชีวิต') ? 1 : 0;
@@ -318,6 +422,7 @@
                     'สถานที่เกิดเหตุ': location,
                     'พาหนะผู้บาดเจ็บ': patientVehicle,
                     'พาหนะคู่กรณี': otherVehicle,
+                    'ระดับความรุนแรง': severity,
                     'ผลการรักษา': treatment,
                     'ผู้รายงาน': reporter,
                     'หมายเหตุ': notes,
@@ -334,11 +439,24 @@
             const todayData = data.filter(row => row['วันที่เกิดเหตุ'] === todayString && !row['ไม่มีเหตุ']);
 
             calculateDailyKpis(todayData);
+            calculateSeverityKpis(data, todayData);
             renderDangerAlert(data);
             createOverallSummaryChart(data);
             createTop5Charts(data);
             populateTable(data);
             setupFilters();
+        }
+
+        function calculateSeverityKpis(data, todayData) {
+            const levels = ['L1', 'L2', 'L3', 'L4', 'L5'];
+            levels.forEach(lvl => {
+                const total = data.filter(r => !r['ไม่มีเหตุ'] && r['ระดับความรุนแรง'] === lvl).length;
+                const today = todayData.filter(r => r['ระดับความรุนแรง'] === lvl).length;
+                const el = document.getElementById(`sev-${lvl}`);
+                const elToday = document.getElementById(`sev-${lvl}-today`);
+                if (el) el.textContent = total.toLocaleString();
+                if (elToday) elToday.textContent = `วันนี้ ${today.toLocaleString()}`;
+            });
         }
 
         function showLoading(isLoading) {
@@ -603,6 +721,7 @@
                     <td class="p-3 text-sm text-slate-700 font-medium">${row['เวรชื่อ-สกุล ผู้ประสบเหตุ']}</td>
                     <td class="p-3 text-sm text-slate-700">${row['อายุ (ปี)']}</td>
                     <td class="p-3 text-sm text-slate-700">${row['สถานที่เกิดเหตุ']}</td>
+                    <td class="p-3 text-sm">${severityBadgeHtml(row['ระดับความรุนแรง'])}</td>
                     <td class="p-3 text-sm"><span class="px-2.5 py-1 text-xs font-semibold rounded-full ${pill}">${treatment}</span></td>
                     <td class="p-3 text-sm text-center">
                         <button data-original-index="${originalIndex}" class="view-btn text-brand-700 hover:text-brand-900 font-semibold">ดูรายละเอียด</button>
@@ -614,6 +733,7 @@
 
         function applyFilters() {
             const searchTerm = searchInput.value.toLowerCase();
+            const severityVal = severityFilterInput ? severityFilterInput.value : '';
             const startDate = startDateFilterInput.value ? new Date(startDateFilterInput.value) : null;
             const endDate = endDateFilterInput.value ? new Date(endDateFilterInput.value) : null;
 
@@ -632,6 +752,10 @@
                 });
             }
 
+            if (severityVal) {
+                filteredData = filteredData.filter(row => row['ระดับความรุนแรง'] === severityVal);
+            }
+
             if (searchTerm) {
                 filteredData = filteredData.filter(row =>
                     Object.values(row).join(' ').toLowerCase().includes(searchTerm)
@@ -645,9 +769,13 @@
             [searchInput, startDateFilterInput, endDateFilterInput].forEach(input => {
                 input.addEventListener('input', applyFilters);
             });
+            if (severityFilterInput) {
+                severityFilterInput.addEventListener('change', applyFilters);
+            }
 
             clearFilterBtn.addEventListener('click', () => {
                 searchInput.value = '';
+                if (severityFilterInput) severityFilterInput.value = '';
                 startDateFilterInput.value = '';
                 endDateFilterInput.value = '';
                 populateTable(allData);
@@ -665,6 +793,7 @@
             document.getElementById('detail-location').textContent = record['สถานที่เกิดเหตุ'];
             document.getElementById('detail-vehicle').textContent = record['พาหนะผู้บาดเจ็บ'];
             document.getElementById('detail-other-vehicle').textContent = record['พาหนะคู่กรณี'];
+            document.getElementById('detail-severity').innerHTML = severityBadgeHtml(record['ระดับความรุนแรง']);
             document.getElementById('detail-treatment').textContent = record['ผลการรักษา'];
             document.getElementById('detail-reporter').textContent = record['ผู้รายงาน'];
             document.getElementById('detail-notes').textContent = record['หมายเหตุ'];
