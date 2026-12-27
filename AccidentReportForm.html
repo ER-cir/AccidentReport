@@ -3,471 +3,484 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>แบบฟอร์มรายงานอุบัติเหตุจราจร</title>
-    <!-- Google Fonts: Prompt -->
+    <meta name="theme-color" content="#0f766e">
+    <title>ฟอร์มรายงานอุบัติเหตุจราจร · รพ.เจาะไอร้อง</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a'
+                        }
+                    },
+                    fontFamily: { sans: ['"Noto Sans Thai"', 'system-ui', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
     <style>
-        /* --- General Setup & Color Palette --- */
-        :root {
-            --primary-color: #007bff;
-            --secondary-color: #28a745;
-            --warning-color: #ffc107;
-            --info-color: #6c757d;
-            --light-blue-bg: #e7f5ff;
-            --background-color: #f0f4f8;
-            --text-color: #333;
-            --border-color: #ced4da;
-            --white-color: #ffffff;
-            --header-color: #0056b3;
-        }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        html {
-            height: 100%;
-        }
         body {
-            font-family: 'Prompt', sans-serif;
-            /* UPDATED: Added a beautiful pastel gradient for more depth */
-            background: linear-gradient(135deg, #e0f7fa 0%, #e8f5e9 100%);
-            color: var(--text-color);
-            line-height: 1.7;
-            font-size: 16px;
-            /* UPDATED: Flexbox for sticky footer */
-            display: flex;
-            flex-direction: column;
-            min-height: 100%;
+            font-family: 'Noto Sans Thai', system-ui, sans-serif;
+            background-color: #f7f9fa;
         }
-        main {
-            flex-grow: 1;
-        }
-        /* --- Container & Header --- */
-        .container {
-            /* UPDATED: Reverted from full-width to a centered card for a 2-layer effect */
-            max-width: 960px;
-            margin: 2rem auto;
-            padding: 2.5rem;
-            background-color: var(--white-color);
-            border-radius: 16px;
-            /* UPDATED: Enhanced shadow for a more pronounced 3D/floating effect */
-            box-shadow: 0 15px 35px rgba(0, 91, 153, 0.12), 0 5px 15px rgba(0, 0, 0, 0.07);
-            transition: transform 0.3s ease-in-out;
-        }
-        .container:hover {
-            transform: translateY(-5px);
-        }
-        header {
-            text-align: center;
-            margin-bottom: 2.5rem;
-            color: var(--header-color);
-        }
-        .header-logo {
-            display: block;
-            margin: 0 auto 1.5rem auto;
-            max-width: 120px;
-            height: auto;
-        }
-        h1 {
-            font-weight: 700;
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-        h2 {
-            font-weight: 400;
-            color: #6c757d;
-            font-size: 1.2rem;
-        }
-        /* --- Form Elements --- */
-        .form-group {
-            margin-bottom: 1.75rem;
-        }
-        label, .label-header {
-            display: block;
-            font-weight: 500;
-            margin-bottom: 0.75rem;
-            font-size: 1.1rem;
-            color: var(--header-color);
-        }
-        input[type="text"],
-        input[type="number"],
-        input[type="date"],
-        input[type="time"],
-        textarea {
+        .form-input {
             width: 100%;
-            padding: 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            font-size: 1rem;
-            font-family: 'Prompt', sans-serif;
-            transition: border-color 0.3s, box-shadow 0.3s;
-            background-color: #fdfdfd;
-        }
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 4px var(--light-blue-bg);
-        }
-        textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-        /* --- Button Select Styling --- */
-        .button-select-group {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-            gap: 10px;
-        }
-        .select-btn {
-            padding: 12px 10px;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            background-color: #f8f9fa;
-            color: var(--text-color);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
+            padding: 0.7rem 0.9rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.75rem;
+            background-color: #ffffff;
+            color: #0f172a;
             font-size: 0.95rem;
-            font-family: 'Prompt', sans-serif;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .select-btn:hover {
-            border-color: var(--primary-color);
-            background-color: var(--light-blue-bg);
+        .form-input:focus {
+            outline: none;
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
         }
-        .select-btn.active {
-            background-color: var(--primary-color);
-            color: var(--white-color);
-            border-color: var(--primary-color);
+        .chip-btn {
+            padding: 0.625rem 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.75rem;
+            background-color: #ffffff;
+            color: #334155;
+            font-size: 0.875rem;
             font-weight: 500;
-            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-        /* --- Severity L1-L5 Button Styling --- */
-        .severity-group {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
+        .chip-btn:hover {
+            border-color: #99f6e4;
+            background-color: #f0fdfa;
         }
-        @media (max-width: 600px) {
-            .severity-group {
-                grid-template-columns: repeat(2, 1fr);
-            }
+        .chip-btn.active {
+            background-color: #0f766e;
+            border-color: #0f766e;
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
         }
-        .severity-btn {
+        /* Severity L1 - L5 buttons */
+        .sev-btn {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 12px 8px;
-            line-height: 1.3;
-        }
-        .severity-btn .sev-code {
-            font-size: 1.15rem;
-            font-weight: 700;
-        }
-        .severity-btn .sev-label {
-            font-size: 0.8rem;
-            opacity: 0.85;
-            margin-top: 2px;
-        }
-        .severity-btn[data-value="L1"] { border-color: #fca5a5; background-color: #fef2f2; color: #b91c1c; }
-        .severity-btn[data-value="L1"].active { background-color: #dc2626; border-color: #dc2626; color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.35); }
-        .severity-btn[data-value="L2"] { border-color: #f9a8d4; background-color: #fdf2f8; color: #be185d; }
-        .severity-btn[data-value="L2"].active { background-color: #db2777; border-color: #db2777; color: #fff; box-shadow: 0 2px 8px rgba(219,39,119,0.35); }
-        .severity-btn[data-value="L3"] { border-color: #fde047; background-color: #fefce8; color: #a16207; }
-        .severity-btn[data-value="L3"].active { background-color: #eab308; border-color: #ca8a04; color: #fff; box-shadow: 0 2px 8px rgba(234,179,8,0.35); }
-        .severity-btn[data-value="L4"] { border-color: #86efac; background-color: #f0fdf4; color: #15803d; }
-        .severity-btn[data-value="L4"].active { background-color: #16a34a; border-color: #16a34a; color: #fff; box-shadow: 0 2px 8px rgba(22,163,74,0.35); }
-        .severity-btn[data-value="L5"] { border-color: #cbd5e1; background-color: #f8fafc; color: #475569; }
-        .severity-btn[data-value="L5"].active { background-color: #64748b; border-color: #475569; color: #fff; box-shadow: 0 2px 8px rgba(100,116,139,0.35); }
-        /* --- "Other" Text Input --- */
-        .other-text-input {
-            display: none; /* Hide by default */
-            margin-top: 1rem;
-        }
-        /* --- Main Action Buttons --- */
-        .no-incident-group {
-            margin-top: 2.5rem;
-            border-top: 1px solid #e0e0e0;
-            padding-top: 1.5rem;
-        }
-        .button-group {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-        .btn {
-            flex-grow: 1;
-            padding: 16px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.2rem;
-            font-family: 'Prompt', sans-serif;
-            font-weight: 700;
-            color: white;
+            padding: 0.7rem 0.5rem;
+            border-radius: 0.85rem;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
             cursor: pointer;
-            text-align: center;
-            transition: all 0.3s ease;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        .btn:disabled {
-            cursor: not-allowed;
-            filter: grayscale(60%);
+        .sev-btn .sev-dot {
+            width: 0.6rem;
+            height: 0.6rem;
+            border-radius: 9999px;
+            margin-bottom: 0.25rem;
         }
-        .btn:hover:not(:disabled) {
-            transform: translateY(-3px);
-            filter: brightness(1.1);
-        }
-        .btn-submit {
-            background: linear-gradient(45deg, #28a745, #218838);
-            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
-        }
-        .btn-reset {
-            background: linear-gradient(45deg, #ffc107, #e0a800);
-            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
-        }
-        .btn-no-incident {
-            width: 100%;
-            background: linear-gradient(45deg, #6c757d, #5a6268);
-            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
-        }
-        /* --- Custom Alert Modal --- */
-        .custom-alert-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: rgba(0, 0, 0, 0.5);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-        .custom-alert-box {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            max-width: 90%;
-            width: 400px;
-        }
-        .custom-alert-box p {
-            margin-bottom: 1.5rem;
-            font-size: 1.1rem;
-            color: var(--text-color);
-        }
-        .custom-alert-box button {
-            padding: 10px 25px;
-            border: none;
-            background-color: var(--primary-color);
-            color: white;
-            border-radius: 8px;
-            cursor: pointer;
+        .sev-btn .sev-code {
             font-size: 1rem;
-            font-family: 'Prompt', sans-serif;
+            font-weight: 700;
+            line-height: 1.1;
         }
-        /* --- Footer Styling --- */
-        footer {
-            text-align: center;
-            padding: 1.5rem;
-            color: #6c757d;
-            font-size: 0.9rem;
-            background-color: transparent;
-            flex-shrink: 0;
+        .sev-btn .sev-desc {
+            font-size: 0.72rem;
+            margin-top: 0.15rem;
+            opacity: 0.85;
         }
-        /* --- Responsive for smaller screens --- */
-        @media (max-width: 991px) {
-            .container {
-                margin: 1rem;
-                padding: 1.5rem;
-            }
-            .button-group {
-                flex-direction: column;
-            }
+        .sev-btn[data-value="L1"] { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+        .sev-btn[data-value="L1"] .sev-dot { background: #dc2626; }
+        .sev-btn[data-value="L1"].active { background: #dc2626; border-color: #dc2626; color: #fff; box-shadow: 0 4px 12px rgba(220,38,38,0.28); }
+        .sev-btn[data-value="L1"].active .sev-dot { background: #fff; }
+
+        .sev-btn[data-value="L2"] { border-color: #fbcfe8; background: #fdf2f8; color: #be185d; }
+        .sev-btn[data-value="L2"] .sev-dot { background: #db2777; }
+        .sev-btn[data-value="L2"].active { background: #db2777; border-color: #db2777; color: #fff; box-shadow: 0 4px 12px rgba(219,39,119,0.28); }
+        .sev-btn[data-value="L2"].active .sev-dot { background: #fff; }
+
+        .sev-btn[data-value="L3"] { border-color: #fde68a; background: #fefce8; color: #a16207; }
+        .sev-btn[data-value="L3"] .sev-dot { background: #eab308; }
+        .sev-btn[data-value="L3"].active { background: #eab308; border-color: #ca8a04; color: #fff; box-shadow: 0 4px 12px rgba(234,179,8,0.28); }
+        .sev-btn[data-value="L3"].active .sev-dot { background: #fff; }
+
+        .sev-btn[data-value="L4"] { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+        .sev-btn[data-value="L4"] .sev-dot { background: #16a34a; }
+        .sev-btn[data-value="L4"].active { background: #16a34a; border-color: #16a34a; color: #fff; box-shadow: 0 4px 12px rgba(22,163,74,0.28); }
+        .sev-btn[data-value="L4"].active .sev-dot { background: #fff; }
+
+        .sev-btn[data-value="L5"] { border-color: #cbd5e1; background: #f8fafc; color: #475569; }
+        .sev-btn[data-value="L5"] .sev-dot { background: #64748b; }
+        .sev-btn[data-value="L5"].active { background: #475569; border-color: #475569; color: #fff; box-shadow: 0 4px 12px rgba(71,85,105,0.25); }
+        .sev-btn[data-value="L5"].active .sev-dot { background: #fff; }
+
+        .other-text-input {
+            display: none;
+            margin-top: 0.65rem;
         }
-        /* --- Desktop Layout Adjustments --- */
-        @media (min-width: 992px) {
-            .form-row {
-                display: flex;
-                gap: 1.5rem; /* Space between columns */
-            }
-            .form-row .form-group {
-                flex: 1; /* Make columns in a row equal width */
-            }
+        .field-error-ring {
+            outline: 2px solid #ef4444;
+            outline-offset: 4px;
+            border-radius: 0.75rem;
         }
     </style>
 </head>
-<body>
-    <main>
-        <div class="container">
-            <header>
-                <img src="https://i.postimg.cc/vHcRLT5g/image.png" alt="โลโก้" class="header-logo" onerror="this.onerror=null;this.src='https://placehold.co/120x120/0056b3/ffffff?text=Logo';">
-                <h1>แบบฟอร์มรายงานอุบัติเหตุจราจร</h1>
-                <h2>ปภ.3 / ปภ.4</h2>
-            </header>
-            <form id="accident-form">
-                <!-- Wrapped in form-row for desktop layout -->
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="incident-date">วันที่เกิดเหตุ:</label>
-                        <input type="date" id="incident-date" name="incident_date" required>
+<body class="text-slate-900 antialiased min-h-screen flex flex-col">
+
+    <!-- Shared Header (matches AccidentReport / Newyear / hotspots) -->
+    <header class="sticky top-0 z-40 bg-slate-800 text-white shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-brand-600 flex items-center justify-center shrink-0 shadow">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12h4l2-6 4 12 2-6h6"/>
+                </svg>
+            </div>
+            <div class="leading-tight flex-1 min-w-0">
+                <div class="font-bold text-base sm:text-lg truncate">รายงานอุบัติเหตุจราจร</div>
+                <div class="text-xs text-slate-400">ปภ.3 / ปภ.4 · รพ.เจาะไอร้อง</div>
+            </div>
+            <nav class="flex items-center gap-1 text-sm w-full sm:w-auto overflow-x-auto">
+                <a href="AccidentReport.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">แดชบอร์ด</a>
+                <a href="AccidentReportForm.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold whitespace-nowrap">ฟอร์มรายงาน</a>
+                <a href="Newyear.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">7 วันอันตราย</a>
+                <a href="hotspots.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">แผนที่</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7">
+
+        <!-- Quick Bar: No Incident in Shift -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <div class="leading-snug">
+                    <div class="text-sm font-semibold text-slate-800">เวรนี้ไม่มีอุบัติเหตุ?</div>
+                    <div class="text-xs text-slate-500">เลือกเวรและชื่อผู้รายงาน แล้วกดส่งได้ทันที</div>
+                </div>
+            </div>
+            <button type="button" id="quick-no-incident-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
+                รายงานไม่มีเหตุในเวร
+            </button>
+        </div>
+
+        <form id="accident-form" novalidate class="space-y-4">
+
+            <!-- Card 1: Date, Time & Shift -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
+                        วันเวลาและเวร
+                    </h2>
+                    <button type="button" id="set-now-btn" class="text-xs font-semibold text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg transition">
+                        ใช้เวลาตอนนี้
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="incident-date" class="block text-xs font-medium text-slate-500 mb-1.5">วันที่เกิดเหตุ <span class="text-red-500">*</span></label>
+                        <input type="date" id="incident-date" name="incident_date" class="form-input" required>
                     </div>
-                    <div class="form-group">
-            <label for="incident-time">เวลา (24 ชม.):</label>
-            <input type="text" 
-           id="incident-time" 
-           name="incident_time" 
-           pattern="([01][0-9]|2[0-3]):[0-5][0-9]" 
-           placeholder="HH:MM (เช่น 17:30)" 
-           title="กรุณากรอกเวลาในรูปแบบ 24 ชั่วโมง (HH:MM)" 
-           required>
+                    <div>
+                        <label for="incident-time" class="block text-xs font-medium text-slate-500 mb-1.5">เวลา (24 ชม.) <span class="text-red-500">*</span></label>
+                        <input type="time" id="incident-time" name="incident_time" class="form-input" required>
                     </div>
                 </div>
-                <!-- Shift -->
-                <div class="form-group">
-                    <label class="label-header">เวร:</label>
-                    <div class="button-select-group" id="shift-group">
-                        <button type="button" class="select-btn" data-value="เช้า">เช้า</button>
-                        <button type="button" class="select-btn" data-value="บ่าย">บ่าย</button>
-                        <button type="button" class="select-btn" data-value="ดึก">ดึก</button>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1.5">เวร <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-3 gap-2" id="shift-group">
+                        <button type="button" class="chip-btn" data-value="เช้า">เช้า</button>
+                        <button type="button" class="chip-btn" data-value="บ่าย">บ่าย</button>
+                        <button type="button" class="chip-btn" data-value="ดึก">ดึก</button>
                     </div>
                     <input type="hidden" name="shift" id="shift-value" required>
                 </div>
-                <!-- Wrapped in form-row for desktop layout -->
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="victim-name">ชื่อ-สกุล ผู้ประสบเหตุ:</label>
-                        <input type="text" id="victim-name" name="victim_name" placeholder="กรอกชื่อ-นามสกุล" required>
+            </section>
+
+            <!-- Card 2: Victim Info -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
+                    ข้อมูลผู้ประสบเหตุ
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label for="victim-name" class="block text-xs font-medium text-slate-500 mb-1.5">ชื่อ-สกุล <span class="text-red-500">*</span></label>
+                        <input type="text" id="victim-name" name="victim_name" class="form-input" placeholder="ระบุชื่อ-นามสกุล" autocomplete="off" required>
                     </div>
-                    <div class="form-group">
-                        <label for="victim-age">อายุ (ปี):</label>
-                        <input type="number" id="victim-age" name="victim_age" placeholder="กรอกอายุเป็นตัวเลข" required>
+                    <div>
+                        <label for="victim-age" class="block text-xs font-medium text-slate-500 mb-1.5">อายุ (ปี) <span class="text-red-500">*</span></label>
+                        <input type="number" id="victim-age" name="victim_age" class="form-input" placeholder="เช่น 25" inputmode="numeric" min="0" max="120" required>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="national-id">เลขบัตรประชาชน:</label>
-                    <input type="text" id="national-id" name="national_id" placeholder="กรอกเลข 13 หลัก" pattern="\d{13}" title="กรุณากรอกเลขบัตรประชาชน 13 หลัก">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="national-id" class="block text-xs font-medium text-slate-500 mb-1.5">เลขบัตรประชาชน <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
+                        <input type="text" id="national-id" name="national_id" class="form-input" placeholder="เลข 13 หลัก" inputmode="numeric" maxlength="13" pattern="\d{13}" title="กรุณากรอกเลขบัตรประชาชน 13 หลัก">
+                    </div>
+                    <div>
+                        <label for="location" class="block text-xs font-medium text-slate-500 mb-1.5">สถานที่เกิดเหตุ <span class="text-red-500">*</span></label>
+                        <input type="text" id="location" name="location" class="form-input" placeholder="เช่น หน้าตลาดสด, บ้านยานิง" required>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="address">ที่อยู่:</label>
-                    <textarea id="address" name="address" rows="3" placeholder="กรอกที่อยู่ปัจจุบัน"></textarea>
+
+                <div>
+                    <label for="address" class="block text-xs font-medium text-slate-500 mb-1.5">ที่อยู่ <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
+                    <input type="text" id="address" name="address" class="form-input" placeholder="บ้านเลขที่ หมู่ ตำบล อำเภอ">
                 </div>
-                <div class="form-group">
-                    <label for="location">สถานที่เกิดเหตุ:</label>
-                    <input type="text" id="location" name="location" placeholder="ระบุสถานที่ให้ชัดเจน เช่น หน้าตลาดสด, กม.ที่ 5" required>
-                </div>
-                <!-- Victim's Vehicle -->
-                <div class="form-group">
-                    <label class="label-header">พาหนะผู้บาดเจ็บ:</label>
-                    <div class="button-select-group" id="victim-vehicle-group">
-                        <button type="button" class="select-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
-                        <button type="button" class="select-btn" data-value="ขับขี่ จยย.">ขับขี่ จยย.</button>
-                        <button type="button" class="select-btn" data-value="ซ้อน จยย.">ซ้อน จยย.</button>
-                        <button type="button" class="select-btn" data-value="ขับขี่ จักรยาน">ขับขี่ จักรยาน</button>
-                        <button type="button" class="select-btn" data-value="ซ้อน จักรยาน">ซ้อน จักรยาน</button>
-                        <button type="button" class="select-btn" data-value="ขับรถยนต์">ขับรถยนต์</button>
-                        <button type="button" class="select-btn" data-value="โดยสารรถยนต์">โดยสารรถยนต์</button>
-                        <button type="button" class="select-btn" data-value="ขับรถบรรทุก">ขับรถบรรทุก</button>
-                        <button type="button" class="select-btn" data-value="โดยสารรถบรรทุก">โดยสารรถบรรทุก</button>
-                        <button type="button" class="select-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
+            </section>
+
+            <!-- Card 3: Vehicles -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
+                    พาหนะที่เกี่ยวข้อง
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-2">พาหนะผู้บาดเจ็บ <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="victim-vehicle-group">
+                        <button type="button" class="chip-btn" data-value="ขับขี่ จยย.">ขับขี่ จยย.</button>
+                        <button type="button" class="chip-btn" data-value="ซ้อน จยย.">ซ้อน จยย.</button>
+                        <button type="button" class="chip-btn" data-value="ขับรถยนต์">ขับรถยนต์</button>
+                        <button type="button" class="chip-btn" data-value="โดยสารรถยนต์">โดยสารรถยนต์</button>
+                        <button type="button" class="chip-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
+                        <button type="button" class="chip-btn" data-value="ขับขี่ จักรยาน">ขับขี่ จักรยาน</button>
+                        <button type="button" class="chip-btn" data-value="ซ้อน จักรยาน">ซ้อน จักรยาน</button>
+                        <button type="button" class="chip-btn" data-value="ขับรถบรรทุก">ขับรถบรรทุก</button>
+                        <button type="button" class="chip-btn" data-value="โดยสารรถบรรทุก">โดยสารรถบรรทุก</button>
+                        <button type="button" class="chip-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
                     </div>
                     <input type="hidden" name="victim_vehicle" id="victim-vehicle-value" required>
-                    <input type="text" id="victim-vehicle-other-text" name="victim_vehicle_other_text" class="other-text-input" placeholder="โปรดระบุพาหนะ">
+                    <input type="text" id="victim-vehicle-other-text" name="victim_vehicle_other_text" class="form-input other-text-input" placeholder="ระบุพาหนะผู้บาดเจ็บ">
                 </div>
-                <!-- Other Party's Vehicle -->
-                <div class="form-group">
-                    <label class="label-header">พาหนะคู่กรณี:</label>
-                    <div class="button-select-group" id="other-party-vehicle-group">
-                        <button type="button" class="select-btn" data-value="ไม่มี">ไม่มี</button>
-                        <button type="button" class="select-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
-                        <button type="button" class="select-btn" data-value="จยย.">จยย.</button>
-                        <button type="button" class="select-btn" data-value="จักรยาน">จักรยาน</button>
-                        <button type="button" class="select-btn" data-value="รถยนต์">รถยนต์</button>
-                        <button type="button" class="select-btn" data-value="รถบรรทุก">รถบรรทุก</button>
-                        <button type="button" class="select-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-2">พาหนะคู่กรณี <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="other-party-vehicle-group">
+                        <button type="button" class="chip-btn" data-value="ไม่มี">ไม่มี (ล้มเอง)</button>
+                        <button type="button" class="chip-btn" data-value="จยย.">จยย.</button>
+                        <button type="button" class="chip-btn" data-value="รถยนต์">รถยนต์</button>
+                        <button type="button" class="chip-btn" data-value="รถบรรทุก">รถบรรทุก</button>
+                        <button type="button" class="chip-btn" data-value="จักรยาน">จักรยาน</button>
+                        <button type="button" class="chip-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
+                        <button type="button" class="chip-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
                     </div>
                     <input type="hidden" name="other_party_vehicle" id="other-party-vehicle-value" required>
-                    <input type="text" id="other-party-vehicle-other-text" name="other_party_vehicle_other_text" class="other-text-input" placeholder="โปรดระบุพาหนะคู่กรณี">
+                    <input type="text" id="other-party-vehicle-other-text" name="other_party_vehicle_other_text" class="form-input other-text-input" placeholder="ระบุพาหนะคู่กรณี">
                 </div>
-                <!-- Severity Level (L1 - L5) -->
-                <div class="form-group">
-                    <label class="label-header">ระดับความรุนแรง (Triage L1–L5):</label>
-                    <div class="severity-group" id="severity-level-group">
-                        <button type="button" class="select-btn severity-btn" data-value="L1"><span class="sev-code">L1</span><span class="sev-label">วิกฤต (แดง)</span></button>
-                        <button type="button" class="select-btn severity-btn" data-value="L2"><span class="sev-code">L2</span><span class="sev-label">ฉุกเฉินมาก (ชมพู)</span></button>
-                        <button type="button" class="select-btn severity-btn" data-value="L3"><span class="sev-code">L3</span><span class="sev-label">เร่งด่วน (เหลือง)</span></button>
-                        <button type="button" class="select-btn severity-btn" data-value="L4"><span class="sev-code">L4</span><span class="sev-label">ไม่รุนแรง (เขียว)</span></button>
-                        <button type="button" class="select-btn severity-btn" data-value="L5"><span class="sev-code">L5</span><span class="sev-label">ทั่วไป (ขาว)</span></button>
+            </section>
+
+            <!-- Card 4: Severity, Treatment & Reporter -->
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
+                    ระดับความรุนแรงและผลการรักษา
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-2">ระดับความรุนแรง (Triage L1–L5) <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="severity-level-group">
+                        <button type="button" class="sev-btn" data-value="L1">
+                            <span class="sev-dot"></span>
+                            <span class="sev-code">L1</span>
+                            <span class="sev-desc">วิกฤต</span>
+                        </button>
+                        <button type="button" class="sev-btn" data-value="L2">
+                            <span class="sev-dot"></span>
+                            <span class="sev-code">L2</span>
+                            <span class="sev-desc">ฉุกเฉินมาก</span>
+                        </button>
+                        <button type="button" class="sev-btn" data-value="L3">
+                            <span class="sev-dot"></span>
+                            <span class="sev-code">L3</span>
+                            <span class="sev-desc">เร่งด่วน</span>
+                        </button>
+                        <button type="button" class="sev-btn" data-value="L4">
+                            <span class="sev-dot"></span>
+                            <span class="sev-code">L4</span>
+                            <span class="sev-desc">ไม่รุนแรง</span>
+                        </button>
+                        <button type="button" class="sev-btn col-span-2 sm:col-span-1" data-value="L5">
+                            <span class="sev-dot"></span>
+                            <span class="sev-code">L5</span>
+                            <span class="sev-desc">ทั่วไป</span>
+                        </button>
                     </div>
                     <input type="hidden" name="severity_level" id="severity-level-value" required>
                 </div>
-                <!-- Treatment Result -->
-                <div class="form-group">
-                    <label class="label-header">ผลการรักษา:</label>
-                    <div class="button-select-group" id="treatment-result-group">
-                        <button type="button" class="select-btn" data-value="Admit">Admit</button>
-                        <button type="button" class="select-btn" data-value="ส่งต่อ">ส่งต่อ</button>
-                        <button type="button" class="select-btn" data-value="เสียชีวิต">เสียชีวิต</button>
-                        <button type="button" class="select-btn" data-value="กลับบ้าน">กลับบ้าน</button>
-                        <button type="button" class="select-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-2">ผลการรักษา <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="treatment-result-group">
+                        <button type="button" class="chip-btn" data-value="กลับบ้าน">กลับบ้าน</button>
+                        <button type="button" class="chip-btn" data-value="Admit">Admit</button>
+                        <button type="button" class="chip-btn" data-value="ส่งต่อ">ส่งต่อ</button>
+                        <button type="button" class="chip-btn" data-value="เสียชีวิต">เสียชีวิต</button>
+                        <button type="button" class="chip-btn col-span-2 sm:col-span-1" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
                     </div>
                     <input type="hidden" name="treatment_result" id="treatment-result-value" required>
-                    <input type="text" id="treatment-result-other-text" name="treatment_result_other_text" class="other-text-input" placeholder="โปรดระบุผลการรักษา">
+                    <input type="text" id="treatment-result-other-text" name="treatment_result_other_text" class="form-input other-text-input" placeholder="ระบุผลการรักษา">
                 </div>
-                <!-- Reporter and Remarks -->
-                <div class="form-group">
-                    <label for="reporter-name">ผู้รายงาน:</label>
-                    <input type="text" id="reporter-name" name="reporter_name" placeholder="กรอกชื่อผู้รายงาน" required>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label for="reporter-name" class="block text-xs font-medium text-slate-500 mb-1.5">ผู้รายงาน <span class="text-red-500">*</span> <span class="text-slate-400 font-normal">(จำชื่อให้อัตโนมัติ)</span></label>
+                        <input type="text" id="reporter-name" name="reporter_name" class="form-input" placeholder="ระบุชื่อผู้รายงาน" required>
+                    </div>
+                    <div>
+                        <label for="remarks" class="block text-xs font-medium text-slate-500 mb-1.5">หมายเหตุ <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
+                        <input type="text" id="remarks" name="remarks" class="form-input" placeholder="รายละเอียดเพิ่มเติม">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="remarks">หมายเหตุ:</label>
-                    <textarea id="remarks" name="remarks" rows="3" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="pt-1 space-y-2.5">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button type="submit" id="submit-btn" class="flex-1 py-3.5 px-6 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-base shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        ส่งรายงานอุบัติเหตุ
+                    </button>
+                    <button type="reset" class="sm:w-36 py-3.5 px-5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-semibold text-sm transition">
+                        ล้างฟอร์ม
+                    </button>
                 </div>
-                <!-- Action Buttons -->
-                <div class="no-incident-group">
-                    <button type="button" id="no-incident-btn" class="btn btn-no-incident">รายงาน ไม่มีเหตุในเวร</button>
-                </div>
-                <div class="button-group">
-                    <button type="submit" class="btn btn-submit">ส่งข้อมูล</button>
-                    <button type="reset" class="btn btn-reset">ล้างข้อมูล</button>
-                </div>
-            </form>
-        </div>
+                <button type="button" id="no-incident-btn" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition disabled:opacity-50">
+                    รายงาน "ไม่มีเหตุในเวร"
+                </button>
+            </div>
+        </form>
     </main>
-    <!-- Custom Alert Modal -->
-    <div id="custom-alert-overlay" class="custom-alert-overlay">
-        <div class="custom-alert-box">
-            <p id="custom-alert-message"></p>
-            <button id="custom-alert-ok-btn">ตกลง</button>
-        </div>
-    </div>
-    <!-- Footer Added -->
-    <footer>
-        <p>พัฒนาโดย. งานผู้ป่วยอุบัติเหตุฉุกเฉินและนิติเวช โรงพยาบาลเจาะไอร้อง</p>
+
+    <footer class="text-center py-6 text-slate-400 text-xs">
+        <p>งานผู้ป่วยอุบัติเหตุฉุกเฉินและนิติเวช · โรงพยาบาลเจาะไอร้อง</p>
     </footer>
 
+    <!-- Minimal Alert Modal -->
+    <div id="custom-alert-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+            <div id="custom-alert-icon" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl"></div>
+            <p id="custom-alert-message" class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium"></p>
+            <button id="custom-alert-ok-btn" class="w-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm transition">
+                ตกลง
+            </button>
+        </div>
+    </div>
+
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // --- Custom Alert Logic ---
+        document.addEventListener('DOMContentLoaded', function () {
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbwzDhhNhNNFfDToG7pf0vHsLebcqRBZMZdvpo5m_ljintMzYt30_rOMkt2xM4l9DAR3/exec';
+            const REPORTER_STORAGE_KEY = 'accident_report_reporter_name';
+
+            const form = document.getElementById('accident-form');
+            const submitBtn = document.getElementById('submit-btn');
+            const dateInput = document.getElementById('incident-date');
+            const timeInput = document.getElementById('incident-time');
+            const reporterInput = document.getElementById('reporter-name');
+
+            // --- Modal ---
             const alertOverlay = document.getElementById('custom-alert-overlay');
             const alertMessage = document.getElementById('custom-alert-message');
+            const alertIcon = document.getElementById('custom-alert-icon');
             const alertOkBtn = document.getElementById('custom-alert-ok-btn');
 
-            function showCustomAlert(message) {
+            function showAlert(message, type = 'info') {
                 alertMessage.textContent = message;
-                alertOverlay.style.display = 'flex';
+                if (type === 'success') {
+                    alertIcon.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl bg-emerald-100 text-emerald-600';
+                    alertIcon.textContent = '✓';
+                } else if (type === 'error') {
+                    alertIcon.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl bg-red-100 text-red-600';
+                    alertIcon.textContent = '!';
+                } else {
+                    alertIcon.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl bg-amber-100 text-amber-600';
+                    alertIcon.textContent = '!';
+                }
+                alertOverlay.classList.remove('hidden');
+                alertOverlay.classList.add('flex');
             }
-            alertOkBtn.addEventListener('click', () => {
-                alertOverlay.style.display = 'none';
-            });
-            // --- End Custom Alert Logic ---
 
+            function closeAlert() {
+                alertOverlay.classList.add('hidden');
+                alertOverlay.classList.remove('flex');
+            }
+            alertOkBtn.addEventListener('click', closeAlert);
+            alertOverlay.addEventListener('click', (e) => {
+                if (e.target === alertOverlay) closeAlert();
+            });
+
+            // --- Auto-fill Date, Time, Shift & Saved Reporter ---
+            function detectShift(hour, minute) {
+                const mins = hour * 60 + minute;
+                if (mins >= 8 * 60 + 30 && mins < 16 * 60 + 30) return 'เช้า';
+                if (mins >= 16 * 60 + 30 || mins < 30) return 'บ่าย';
+                return 'ดึก';
+            }
+
+            function selectButtonValue(groupId, hiddenId, value) {
+                const group = document.getElementById(groupId);
+                const hidden = document.getElementById(hiddenId);
+                if (!group || !hidden) return;
+                group.querySelectorAll('button[data-value]').forEach(btn => {
+                    const match = btn.dataset.value === value;
+                    btn.classList.toggle('active', match);
+                });
+                hidden.value = value || '';
+            }
+
+            function fillNow() {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mi = String(now.getMinutes()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+                timeInput.value = `${hh}:${mi}`;
+                selectButtonValue('shift-group', 'shift-value', detectShift(now.getHours(), now.getMinutes()));
+            }
+
+            fillNow();
+            document.getElementById('set-now-btn').addEventListener('click', fillNow);
+
+            const savedReporter = localStorage.getItem(REPORTER_STORAGE_KEY);
+            if (savedReporter) reporterInput.value = savedReporter;
+            reporterInput.addEventListener('change', () => {
+                const val = reporterInput.value.trim();
+                if (val) localStorage.setItem(REPORTER_STORAGE_KEY, val);
+            });
+
+            // --- Button Select Groups ---
             function setupButtonSelect(groupId, hiddenInputId, otherTextInputId = null) {
                 const group = document.getElementById(groupId);
                 if (!group) return;
-
                 const hiddenInput = document.getElementById(hiddenInputId);
-                const buttons = group.querySelectorAll('.select-btn');
+                const buttons = group.querySelectorAll('button[data-value]');
                 const otherTextInput = otherTextInputId ? document.getElementById(otherTextInputId) : null;
 
                 buttons.forEach(button => {
@@ -475,11 +488,13 @@
                         buttons.forEach(btn => btn.classList.remove('active'));
                         button.classList.add('active');
                         hiddenInput.value = button.dataset.value;
+                        group.classList.remove('field-error-ring');
 
                         if (otherTextInput) {
                             if (button.dataset.value === 'อื่นๆ') {
                                 otherTextInput.style.display = 'block';
                                 otherTextInput.setAttribute('required', 'true');
+                                otherTextInput.focus();
                             } else {
                                 otherTextInput.style.display = 'none';
                                 otherTextInput.removeAttribute('required');
@@ -489,158 +504,150 @@
                     });
                 });
             }
-            // Initialize all button groups
+
             setupButtonSelect('shift-group', 'shift-value');
             setupButtonSelect('victim-vehicle-group', 'victim-vehicle-value', 'victim-vehicle-other-text');
             setupButtonSelect('other-party-vehicle-group', 'other-party-vehicle-value', 'other-party-vehicle-other-text');
             setupButtonSelect('severity-level-group', 'severity-level-value');
             setupButtonSelect('treatment-result-group', 'treatment-result-value', 'treatment-result-other-text');
 
-            const form = document.getElementById('accident-form');
-            const scriptURL = 'https://script.google.com/macros/s/AKfycbwzDhhNhNNFfDToG7pf0vHsLebcqRBZMZdvpo5m_ljintMzYt30_rOMkt2xM4l9DAR3/exec';
+            // --- Highlight & Focus Helper ---
+            function focusMissing(el, message) {
+                if (el) {
+                    el.classList.add('field-error-ring');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (typeof el.focus === 'function') el.focus();
+                    setTimeout(() => el.classList.remove('field-error-ring'), 2500);
+                }
+                showAlert(message, 'warn');
+            }
 
             // --- Main Form Submission ---
-            form.addEventListener('submit', function(event) {
+            form.addEventListener('submit', function (event) {
                 event.preventDefault();
 
-                const submitButton = form.querySelector('.btn-submit');
+                if (!dateInput.value) return focusMissing(dateInput, 'กรุณาระบุวันที่เกิดเหตุ');
+                if (!timeInput.value) return focusMissing(timeInput, 'กรุณาระบุเวลาเกิดเหตุ');
+                if (!document.getElementById('shift-value').value) return focusMissing(document.getElementById('shift-group'), 'กรุณาเลือกเวร');
+                if (!document.getElementById('victim-name').value.trim()) return focusMissing(document.getElementById('victim-name'), 'กรุณากรอกชื่อ-สกุล ผู้ประสบเหตุ');
+                if (!document.getElementById('victim-age').value.trim()) return focusMissing(document.getElementById('victim-age'), 'กรุณากรอกอายุผู้ประสบเหตุ');
 
-                // Basic validation before submitting
-                if (form.checkValidity() === false) {
-                    showCustomAlert('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน');
-                    return;
+                const natId = document.getElementById('national-id').value.trim();
+                if (natId && !/^\d{13}$/.test(natId)) return focusMissing(document.getElementById('national-id'), 'เลขบัตรประชาชนต้องเป็นตัวเลข 13 หลัก');
+
+                if (!document.getElementById('location').value.trim()) return focusMissing(document.getElementById('location'), 'กรุณาระบุสถานที่เกิดเหตุ');
+
+                const vVeh = document.getElementById('victim-vehicle-value').value;
+                if (!vVeh) return focusMissing(document.getElementById('victim-vehicle-group'), 'กรุณาเลือกพาหนะผู้บาดเจ็บ');
+                if (vVeh === 'อื่นๆ' && !document.getElementById('victim-vehicle-other-text').value.trim()) {
+                    return focusMissing(document.getElementById('victim-vehicle-other-text'), 'กรุณาระบุพาหนะผู้บาดเจ็บ');
                 }
-                if (!document.getElementById('shift-value').value) {
-                    showCustomAlert('กรุณาเลือกเวร');
-                    document.getElementById('shift-group').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    return;
+
+                const oVeh = document.getElementById('other-party-vehicle-value').value;
+                if (!oVeh) return focusMissing(document.getElementById('other-party-vehicle-group'), 'กรุณาเลือกพาหนะคู่กรณี');
+                if (oVeh === 'อื่นๆ' && !document.getElementById('other-party-vehicle-other-text').value.trim()) {
+                    return focusMissing(document.getElementById('other-party-vehicle-other-text'), 'กรุณาระบุพาหนะคู่กรณี');
                 }
+
                 if (!document.getElementById('severity-level-value').value) {
-                    showCustomAlert('กรุณาเลือกระดับความรุนแรง (L1–L5)');
-                    document.getElementById('severity-level-group').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    return;
-                }
-                if (!document.getElementById('treatment-result-value').value) {
-                    showCustomAlert('กรุณาเลือกผลการรักษา');
-                    document.getElementById('treatment-result-group').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    return;
+                    return focusMissing(document.getElementById('severity-level-group'), 'กรุณาเลือกระดับความรุนแรง (L1–L5)');
                 }
 
-                const originalButtonText = submitButton.textContent;
-                submitButton.textContent = 'กำลังส่งข้อมูล...';
-                submitButton.disabled = true;
+                const trRes = document.getElementById('treatment-result-value').value;
+                if (!trRes) return focusMissing(document.getElementById('treatment-result-group'), 'กรุณาเลือกผลการรักษา');
+                if (trRes === 'อื่นๆ' && !document.getElementById('treatment-result-other-text').value.trim()) {
+                    return focusMissing(document.getElementById('treatment-result-other-text'), 'กรุณาระบุผลการรักษา');
+                }
 
-                // Create FormData object
+                const reporterVal = reporterInput.value.trim();
+                if (!reporterVal) return focusMissing(reporterInput, 'กรุณากรอกชื่อผู้รายงาน');
+                localStorage.setItem(REPORTER_STORAGE_KEY, reporterVal);
+
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'กำลังส่งข้อมูล...';
+                submitBtn.disabled = true;
+
                 const formData = new FormData(form);
-                const originalDate = formData.get('incident_date'); // Gets date as YYYY-MM-DD
-
-                // **MODIFICATION: Reformat the date to d/m/yyyy**
-                if (originalDate) {
-                    const parts = originalDate.split('-'); // -> ["YYYY", "MM", "DD"]
-                    if (parts.length === 3) {
-                        const year = parts[0];
-                        const month = parseInt(parts[1], 10); // Parse to int to remove leading zero
-                        const day = parseInt(parts[2], 10);   // Parse to int to remove leading zero
-                        const formattedDate = `${day}/${month}/${year}`; // -> "d/m/yyyy"
-                        formData.set('incident_date', formattedDate); // Update the date in the form data
-                    }
+                const parts = dateInput.value.split('-');
+                if (parts.length === 3) {
+                    formData.set('incident_date', `${parseInt(parts[2], 10)}/${parseInt(parts[1], 10)}/${parts[0]}`);
                 }
 
                 fetch(scriptURL, { method: 'POST', body: formData })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log('Success!', data);
-                        showCustomAlert('ส่งข้อมูลรายงานอุบัติเหตุเรียบร้อยแล้ว');
-                        form.reset(); // This now calls the enhanced reset listener below
+                    .then(res => res.json())
+                    .then(() => {
+                        showAlert('ส่งรายงานอุบัติเหตุเรียบร้อยแล้ว', 'success');
+                        form.reset();
                     })
                     .catch(error => {
-                        console.error('Error!', error.message);
-                        showCustomAlert('เกิดข้อผิดพลาดในการส่งข้อมูล: ' + error.message);
+                        showAlert('ส่งข้อมูลไม่สำเร็จ: ' + error.message, 'error');
                     })
                     .finally(() => {
-                        submitButton.textContent = originalButtonText;
-                        submitButton.disabled = false;
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
                     });
             });
 
-            // --- "No Incident" Button Logic ---
-            const noIncidentBtn = document.getElementById('no-incident-btn');
-            noIncidentBtn.addEventListener('click', function() {
+            // --- "No Incident" Logic (both top shortcut & bottom button) ---
+            function submitNoIncident(triggerBtn) {
                 const shiftValue = document.getElementById('shift-value').value;
-                const reporterName = document.getElementById('reporter-name').value;
+                const reporterName = reporterInput.value.trim();
 
-                if (!shiftValue) {
-                    showCustomAlert('กรุณาเลือกเวรของท่านก่อนทำการรายงาน');
-                    document.getElementById('shift-group').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    return;
-                }
+                if (!shiftValue) return focusMissing(document.getElementById('shift-group'), 'กรุณาเลือกเวรก่อนรายงาน');
+                if (!reporterName) return focusMissing(reporterInput, 'กรุณากรอกชื่อผู้รายงานก่อน');
+                localStorage.setItem(REPORTER_STORAGE_KEY, reporterName);
 
-                if (!reporterName) {
-                    showCustomAlert('กรุณากรอกชื่อผู้รายงานก่อน');
-                    document.getElementById('reporter-name').focus();
-                    return;
-                }
                 const noIncidentForm = new FormData();
                 const now = new Date();
-
-                // **MODIFICATION: Format date as d/m/yyyy**
-                const day = now.getDate();
-                const month = now.getMonth() + 1; // getMonth() is 0-indexed
-                const year = now.getFullYear();
-                const formattedDate = `${day}/${month}/${year}`;
-
-                noIncidentForm.append('incident_date', formattedDate);
+                noIncidentForm.append('incident_date', `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`);
                 noIncidentForm.append('incident_time', now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
                 noIncidentForm.append('shift', shiftValue);
                 noIncidentForm.append('reporter_name', reporterName);
                 noIncidentForm.append('remarks', 'ไม่มีเหตุในเวร');
-
-                // Append placeholders for other fields
                 ['victim_name', 'victim_age', 'national_id', 'address', 'location', 'victim_vehicle', 'other_party_vehicle', 'severity_level', 'treatment_result']
-                .forEach(field => noIncidentForm.append(field, '-'));
+                    .forEach(field => noIncidentForm.append(field, '-'));
 
-                const originalButtonText = noIncidentBtn.textContent;
-                noIncidentBtn.textContent = 'กำลังส่งรายงาน...';
-                noIncidentBtn.disabled = true;
-                
+                const originalText = triggerBtn.textContent;
+                triggerBtn.textContent = 'กำลังส่ง...';
+                triggerBtn.disabled = true;
+
                 fetch(scriptURL, { method: 'POST', body: noIncidentForm })
-                    .then(response => response.json())
-                    .then(data => {
-                        console.log('Success (No Incident)!', data);
-                        showCustomAlert(`รายงาน "ไม่มีเหตุในเวร" สำหรับเวร "${shiftValue}" สำเร็จ`);
+                    .then(res => res.json())
+                    .then(() => {
+                        showAlert(`รายงาน "ไม่มีเหตุในเวร" เวร${shiftValue} เรียบร้อยแล้ว`, 'success');
                     })
                     .catch(error => {
-                        console.error('Error!', error.message);
-                        showCustomAlert('เกิดข้อผิดพลาดในการส่งรายงาน: ' + error.message);
+                        showAlert('ส่งรายงานไม่สำเร็จ: ' + error.message, 'error');
                     })
                     .finally(() => {
-                        noIncidentBtn.textContent = originalButtonText;
-                        noIncidentBtn.disabled = false;
+                        triggerBtn.textContent = originalText;
+                        triggerBtn.disabled = false;
                     });
+            }
+
+            document.getElementById('no-incident-btn').addEventListener('click', function () {
+                submitNoIncident(this);
+            });
+            document.getElementById('quick-no-incident-btn').addEventListener('click', function () {
+                submitNoIncident(this);
             });
 
-            // Enhance the reset functionality
-            form.addEventListener('reset', function() {
-                // Use a short timeout to ensure the reset happens before we clear custom states
+            // --- Reset Handler (restore auto-filled date/time/shift & saved reporter) ---
+            form.addEventListener('reset', function () {
                 setTimeout(() => {
-                    form.querySelectorAll('.select-btn.active').forEach(btn => {
-                        btn.classList.remove('active');
-                    });
-
-                    form.querySelectorAll('input[type="hidden"]').forEach(input => {
-                        input.value = '';
-                    });
-
+                    form.querySelectorAll('button.active').forEach(btn => btn.classList.remove('active'));
+                    form.querySelectorAll('input[type="hidden"]').forEach(input => input.value = '');
                     form.querySelectorAll('.other-text-input').forEach(input => {
                         input.style.display = 'none';
                         input.removeAttribute('required');
                         input.value = '';
                     });
+                    fillNow();
+                    const saved = localStorage.getItem(REPORTER_STORAGE_KEY);
+                    if (saved) reporterInput.value = saved;
                 }, 0);
             });
         });
     </script>
 </body>
 </html>
-
-
