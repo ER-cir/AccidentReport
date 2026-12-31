@@ -33,47 +33,114 @@
     <style>
         body {
             font-family: 'Noto Sans Thai', system-ui, sans-serif;
-            background-color: #f7f9fa;
+            background: linear-gradient(160deg, #eff7f6 0%, #f8fafc 48%, #edf5f4 100%);
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Soft Hospital Logo Watermark Background */
+        .bg-watermark-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            -webkit-mask-image: radial-gradient(ellipse 125% 110% at 50% 45%, #000 58%, transparent 100%);
+            mask-image: radial-gradient(ellipse 125% 110% at 50% 45%, #000 58%, transparent 100%);
+        }
+        .bg-watermark-tile {
+            position: absolute;
+            inset: -16%;
+            background-image: url("logo_watermark.png");
+            background-repeat: repeat;
+            background-size: 240px auto;
+            opacity: 0.065;
+            transform: rotate(-8deg);
+        }
+        .bg-watermark-center {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: url("logo_watermark.png");
+            background-repeat: no-repeat;
+            background-position: center 54%;
+            background-size: min(440px, 65vw) auto;
+            opacity: 0.045;
+        }
+        @media print {
+            .bg-watermark-wrap, .bg-watermark-center { display: none !important; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(203, 213, 225, 0.72);
+            border-radius: 1.15rem;
+            box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        .step-badge {
+            width: 1.6rem;
+            height: 1.6rem;
+            border-radius: 0.55rem;
+            background: linear-gradient(135deg, #0f766e, #14b8a6);
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+            flex-shrink: 0;
         }
         .form-input {
             width: 100%;
-            padding: 0.7rem 0.9rem;
-            border: 1px solid #cbd5e1;
+            padding: 0.65rem 0.85rem;
+            border: 1.5px solid #e2e8f0;
             border-radius: 0.75rem;
-            background-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.96);
             color: #0f172a;
-            font-size: 0.95rem;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            font-size: 0.925rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .form-input:hover {
+            border-color: #cbd5e1;
         }
         .form-input:focus {
             outline: none;
             border-color: #0d9488;
-            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
         }
         .chip-btn {
-            padding: 0.625rem 0.75rem;
+            padding: 0.58rem 0.65rem;
             border: 1.5px solid #e2e8f0;
             border-radius: 0.75rem;
-            background-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.94);
             color: #334155;
-            font-size: 0.875rem;
+            font-size: 0.84rem;
             font-weight: 500;
             text-align: center;
             cursor: pointer;
             transition: all 0.15s ease;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            line-height: 1.25;
         }
         .chip-btn:hover {
-            border-color: #99f6e4;
+            border-color: #5eead4;
             background-color: #f0fdfa;
+            color: #0f766e;
+            transform: translateY(-1px);
         }
         .chip-btn.active {
-            background-color: #0f766e;
+            background: linear-gradient(135deg, #0f766e, #0d9488);
             border-color: #0f766e;
             color: #ffffff;
             font-weight: 600;
-            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+            box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+            transform: translateY(-1px);
         }
         /* Severity L1 - L5 buttons */
         .sev-btn {
@@ -143,241 +210,257 @@
 </head>
 <body class="text-slate-900 antialiased min-h-screen flex flex-col">
 
+    <!-- Soft Hospital Logo Watermark Layers -->
+    <div class="bg-watermark-wrap" aria-hidden="true">
+        <div class="bg-watermark-tile"></div>
+    </div>
+    <div class="bg-watermark-center" aria-hidden="true"></div>
+
     <!-- Shared Header (matches AccidentReport / Newyear / hotspots) -->
-    <header class="sticky top-0 z-40 bg-slate-800 text-white shadow-sm">
+    <header class="sticky top-0 z-40 bg-slate-800/95 backdrop-blur-md text-white shadow-md border-b border-slate-700/60">
         <div class="w-full px-4 sm:px-[10%] py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-brand-600 flex items-center justify-center shrink-0 shadow">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12h4l2-6 4 12 2-6h6"/>
-                </svg>
+            <div class="w-10 h-10 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0 shadow ring-1 ring-white/20">
+                <img src="logo_cho_airong.png" alt="โลโก้ รพ.เจาะไอร้อง" class="w-full h-full object-contain">
             </div>
             <div class="leading-tight flex-1 min-w-0">
                 <div class="font-bold text-base sm:text-lg truncate">รายงานอุบัติเหตุจราจร</div>
-                <div class="text-xs text-slate-400">ปภ.3 / ปภ.4 · รพ.เจาะไอร้อง</div>
+                <div class="text-xs text-slate-300/90">ปภ.3 / ปภ.4 · โรงพยาบาลเจาะไอร้อง</div>
             </div>
             <nav class="flex items-center gap-1 text-sm w-full sm:w-auto overflow-x-auto">
-                <a href="AccidentReport.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">แดชบอร์ด</a>
-                <a href="AccidentReportForm.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold whitespace-nowrap">ฟอร์มรายงาน</a>
-                <a href="Newyear.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">7 วันอันตราย</a>
-                <a href="hotspots.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">แผนที่</a>
+                <a href="AccidentReport.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700/80 transition whitespace-nowrap">แดชบอร์ด</a>
+                <a href="AccidentReportForm.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold shadow-sm whitespace-nowrap">ฟอร์มรายงาน</a>
+                <a href="Newyear.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700/80 transition whitespace-nowrap">7 วันอันตราย</a>
+                <a href="hotspots.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700/80 transition whitespace-nowrap">แผนที่</a>
             </nav>
         </div>
     </header>
 
-    <main class="flex-1 w-full px-4 sm:px-[10%] py-5 sm:py-7">
+    <main class="relative z-10 flex-1 w-full px-4 sm:px-[10%] py-5 sm:py-6">
 
         <!-- Quick Bar: No Incident in Shift -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="glass-card p-3.5 sm:px-5 sm:py-3.5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-l-emerald-500">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
                 </div>
                 <div class="leading-snug">
                     <div class="text-sm font-semibold text-slate-800">เวรนี้ไม่มีอุบัติเหตุ?</div>
-                    <div class="text-xs text-slate-500">เลือกเวรและชื่อผู้รายงาน แล้วกดส่งได้ทันที</div>
+                    <div class="text-xs text-slate-500">เลือกเวรและกรอกชื่อผู้รายงาน แล้วกดส่งรายงานไม่มีเหตุได้ทันที</div>
                 </div>
             </div>
-            <button type="button" id="quick-no-incident-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition whitespace-nowrap">
+            <button type="button" id="quick-no-incident-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 transition whitespace-nowrap">
                 รายงานไม่มีเหตุในเวร
             </button>
         </div>
 
-        <form id="accident-form" novalidate class="space-y-4">
+        <form id="accident-form" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-            <!-- Card 1: Date, Time & Shift -->
-            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
-                        วันเวลาและเวร
-                    </h2>
-                    <button type="button" id="set-now-btn" class="text-xs font-semibold text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg transition">
-                        ใช้เวลาตอนนี้
-                    </button>
-                </div>
+            <!-- Left Column (Desktop 5/12): Date/Time/Shift + Victim Info -->
+            <div class="lg:col-span-5 space-y-5">
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="incident-date" class="block text-xs font-medium text-slate-500 mb-1.5">วันที่เกิดเหตุ <span class="text-red-500">*</span></label>
-                        <input type="date" id="incident-date" name="incident_date" class="form-input" required>
-                    </div>
-                    <div>
-                        <label for="incident-time" class="block text-xs font-medium text-slate-500 mb-1.5">เวลา (24 ชม.) <span class="text-red-500">*</span></label>
-                        <input type="time" id="incident-time" name="incident_time" class="form-input" required>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-1.5">เวร <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-3 gap-2" id="shift-group">
-                        <button type="button" class="chip-btn" data-value="เช้า">เช้า</button>
-                        <button type="button" class="chip-btn" data-value="บ่าย">บ่าย</button>
-                        <button type="button" class="chip-btn" data-value="ดึก">ดึก</button>
-                    </div>
-                    <input type="hidden" name="shift" id="shift-value" required>
-                </div>
-            </section>
-
-            <!-- Card 2: Victim Info -->
-            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
-                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                    <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
-                    ข้อมูลผู้ประสบเหตุ
-                </h2>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2">
-                        <label for="victim-name" class="block text-xs font-medium text-slate-500 mb-1.5">ชื่อ-สกุล <span class="text-red-500">*</span></label>
-                        <input type="text" id="victim-name" name="victim_name" class="form-input" placeholder="ระบุชื่อ-นามสกุล" autocomplete="off" required>
-                    </div>
-                    <div>
-                        <label for="victim-age" class="block text-xs font-medium text-slate-500 mb-1.5">อายุ (ปี) <span class="text-red-500">*</span></label>
-                        <input type="number" id="victim-age" name="victim_age" class="form-input" placeholder="เช่น 25" inputmode="numeric" min="0" max="120" required>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="national-id" class="block text-xs font-medium text-slate-500 mb-1.5">เลขบัตรประชาชน <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
-                        <input type="text" id="national-id" name="national_id" class="form-input" placeholder="เลข 13 หลัก" inputmode="numeric" maxlength="13" pattern="\d{13}" title="กรุณากรอกเลขบัตรประชาชน 13 หลัก">
-                    </div>
-                    <div>
-                        <label for="location" class="block text-xs font-medium text-slate-500 mb-1.5">สถานที่เกิดเหตุ <span class="text-red-500">*</span></label>
-                        <input type="text" id="location" name="location" class="form-input" placeholder="เช่น หน้าตลาดสด, บ้านยานิง" required>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="address" class="block text-xs font-medium text-slate-500 mb-1.5">ที่อยู่ <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
-                    <input type="text" id="address" name="address" class="form-input" placeholder="บ้านเลขที่ หมู่ ตำบล อำเภอ">
-                </div>
-            </section>
-
-            <!-- Card 3: Vehicles -->
-            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
-                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                    <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
-                    พาหนะที่เกี่ยวข้อง
-                </h2>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-2">พาหนะผู้บาดเจ็บ <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="victim-vehicle-group">
-                        <button type="button" class="chip-btn" data-value="ขับขี่ จยย.">ขับขี่ จยย.</button>
-                        <button type="button" class="chip-btn" data-value="ซ้อน จยย.">ซ้อน จยย.</button>
-                        <button type="button" class="chip-btn" data-value="ขับรถยนต์">ขับรถยนต์</button>
-                        <button type="button" class="chip-btn" data-value="โดยสารรถยนต์">โดยสารรถยนต์</button>
-                        <button type="button" class="chip-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
-                        <button type="button" class="chip-btn" data-value="ขับขี่ จักรยาน">ขับขี่ จักรยาน</button>
-                        <button type="button" class="chip-btn" data-value="ซ้อน จักรยาน">ซ้อน จักรยาน</button>
-                        <button type="button" class="chip-btn" data-value="ขับรถบรรทุก">ขับรถบรรทุก</button>
-                        <button type="button" class="chip-btn" data-value="โดยสารรถบรรทุก">โดยสารรถบรรทุก</button>
-                        <button type="button" class="chip-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
-                    </div>
-                    <input type="hidden" name="victim_vehicle" id="victim-vehicle-value" required>
-                    <input type="text" id="victim-vehicle-other-text" name="victim_vehicle_other_text" class="form-input other-text-input" placeholder="ระบุพาหนะผู้บาดเจ็บ">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-2">พาหนะคู่กรณี <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="other-party-vehicle-group">
-                        <button type="button" class="chip-btn" data-value="ไม่มี">ไม่มี (ล้มเอง)</button>
-                        <button type="button" class="chip-btn" data-value="จยย.">จยย.</button>
-                        <button type="button" class="chip-btn" data-value="รถยนต์">รถยนต์</button>
-                        <button type="button" class="chip-btn" data-value="รถบรรทุก">รถบรรทุก</button>
-                        <button type="button" class="chip-btn" data-value="จักรยาน">จักรยาน</button>
-                        <button type="button" class="chip-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
-                        <button type="button" class="chip-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
-                    </div>
-                    <input type="hidden" name="other_party_vehicle" id="other-party-vehicle-value" required>
-                    <input type="text" id="other-party-vehicle-other-text" name="other_party_vehicle_other_text" class="form-input other-text-input" placeholder="ระบุพาหนะคู่กรณี">
-                </div>
-            </section>
-
-            <!-- Card 4: Severity, Treatment & Reporter -->
-            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
-                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                    <span class="w-1.5 h-4 bg-brand-600 rounded-full"></span>
-                    ระดับความรุนแรงและผลการรักษา
-                </h2>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-2">ระดับความรุนแรง (Triage L1–L5) <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="severity-level-group">
-                        <button type="button" class="sev-btn" data-value="L1">
-                            <span class="sev-dot"></span>
-                            <span class="sev-code">L1</span>
-                            <span class="sev-desc">วิกฤต</span>
-                        </button>
-                        <button type="button" class="sev-btn" data-value="L2">
-                            <span class="sev-dot"></span>
-                            <span class="sev-code">L2</span>
-                            <span class="sev-desc">ฉุกเฉินมาก</span>
-                        </button>
-                        <button type="button" class="sev-btn" data-value="L3">
-                            <span class="sev-dot"></span>
-                            <span class="sev-code">L3</span>
-                            <span class="sev-desc">เร่งด่วน</span>
-                        </button>
-                        <button type="button" class="sev-btn" data-value="L4">
-                            <span class="sev-dot"></span>
-                            <span class="sev-code">L4</span>
-                            <span class="sev-desc">ไม่รุนแรง</span>
-                        </button>
-                        <button type="button" class="sev-btn col-span-2 sm:col-span-1" data-value="L5">
-                            <span class="sev-dot"></span>
-                            <span class="sev-code">L5</span>
-                            <span class="sev-desc">ทั่วไป</span>
+                <!-- Card 1: Date, Time & Shift -->
+                <section class="glass-card p-5 space-y-4">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2.5">
+                            <span class="step-badge">1</span>
+                            <span>วันเวลาและเวร</span>
+                        </h2>
+                        <button type="button" id="set-now-btn" class="text-xs font-semibold text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 px-2.5 py-1 rounded-lg transition">
+                            ใช้เวลาตอนนี้
                         </button>
                     </div>
-                    <input type="hidden" name="severity_level" id="severity-level-value" required>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-2">ผลการรักษา <span class="text-red-500">*</span></label>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="treatment-result-group">
-                        <button type="button" class="chip-btn" data-value="กลับบ้าน">กลับบ้าน</button>
-                        <button type="button" class="chip-btn" data-value="Admit">Admit</button>
-                        <button type="button" class="chip-btn" data-value="ส่งต่อ">ส่งต่อ</button>
-                        <button type="button" class="chip-btn" data-value="เสียชีวิต">เสียชีวิต</button>
-                        <button type="button" class="chip-btn col-span-2 sm:col-span-1" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="incident-date" class="block text-xs font-semibold text-slate-600 mb-1.5">วันที่เกิดเหตุ <span class="text-red-500">*</span></label>
+                            <input type="date" id="incident-date" name="incident_date" class="form-input" required>
+                        </div>
+                        <div>
+                            <label for="incident-time" class="block text-xs font-semibold text-slate-600 mb-1.5">เวลา (24 ชม.) <span class="text-red-500">*</span></label>
+                            <input type="time" id="incident-time" name="incident_time" class="form-input" required>
+                        </div>
                     </div>
-                    <input type="hidden" name="treatment_result" id="treatment-result-value" required>
-                    <input type="text" id="treatment-result-other-text" name="treatment_result_other_text" class="form-input other-text-input" placeholder="ระบุผลการรักษา">
-                </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div>
-                        <label for="reporter-name" class="block text-xs font-medium text-slate-500 mb-1.5">ผู้รายงาน <span class="text-red-500">*</span> <span class="text-slate-400 font-normal">(จำชื่อให้อัตโนมัติ)</span></label>
-                        <input type="text" id="reporter-name" name="reporter_name" class="form-input" placeholder="ระบุชื่อผู้รายงาน" required>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">เวร <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-3 gap-2" id="shift-group">
+                            <button type="button" class="chip-btn" data-value="เช้า">เช้า</button>
+                            <button type="button" class="chip-btn" data-value="บ่าย">บ่าย</button>
+                            <button type="button" class="chip-btn" data-value="ดึก">ดึก</button>
+                        </div>
+                        <input type="hidden" name="shift" id="shift-value" required>
                     </div>
-                    <div>
-                        <label for="remarks" class="block text-xs font-medium text-slate-500 mb-1.5">หมายเหตุ <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
-                        <input type="text" id="remarks" name="remarks" class="form-input" placeholder="รายละเอียดเพิ่มเติม">
-                    </div>
-                </div>
-            </section>
+                </section>
 
-            <!-- Action Buttons -->
-            <div class="pt-1 space-y-2.5">
-                <div class="flex flex-col sm:flex-row gap-2.5">
-                    <button type="submit" id="submit-btn" class="flex-1 py-3.5 px-6 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-base shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed">
-                        ส่งรายงานอุบัติเหตุ
-                    </button>
-                    <button type="reset" class="sm:w-36 py-3.5 px-5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-semibold text-sm transition">
-                        ล้างฟอร์ม
-                    </button>
-                </div>
-                <button type="button" id="no-incident-btn" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition disabled:opacity-50">
+                <!-- Card 2: Victim Info -->
+                <section class="glass-card p-5 space-y-4">
+                    <div class="pb-2.5 border-b border-slate-100">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2.5">
+                            <span class="step-badge">2</span>
+                            <span>ข้อมูลผู้ประสบเหตุ</span>
+                        </h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div class="sm:col-span-3">
+                            <label for="victim-name" class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อ-สกุล <span class="text-red-500">*</span></label>
+                            <input type="text" id="victim-name" name="victim_name" class="form-input" placeholder="ระบุชื่อ-นามสกุล" autocomplete="off" required>
+                        </div>
+                        <div>
+                            <label for="victim-age" class="block text-xs font-semibold text-slate-600 mb-1.5">อายุ (ปี) <span class="text-red-500">*</span></label>
+                            <input type="number" id="victim-age" name="victim_age" class="form-input" placeholder="25" inputmode="numeric" min="0" max="120" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="national-id" class="block text-xs font-semibold text-slate-600 mb-1.5">เลขบัตรประชาชน <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
+                            <input type="text" id="national-id" name="national_id" class="form-input" placeholder="เลข 13 หลัก" inputmode="numeric" maxlength="13" pattern="\d{13}" title="กรุณากรอกเลขบัตรประชาชน 13 หลัก">
+                        </div>
+                        <div>
+                            <label for="location" class="block text-xs font-semibold text-slate-600 mb-1.5">สถานที่เกิดเหตุ <span class="text-red-500">*</span></label>
+                            <input type="text" id="location" name="location" class="form-input" placeholder="เช่น หน้าตลาดสด, บ้านยานิง" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="address" class="block text-xs font-semibold text-slate-600 mb-1.5">ที่อยู่ <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
+                        <input type="text" id="address" name="address" class="form-input" placeholder="บ้านเลขที่ หมู่ ตำบล อำเภอ">
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column (Desktop 7/12): Vehicles + Severity/Treatment/Reporter -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- Card 3: Vehicles -->
+                <section class="glass-card p-5 space-y-4">
+                    <div class="pb-2.5 border-b border-slate-100">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2.5">
+                            <span class="step-badge">3</span>
+                            <span>พาหนะที่เกี่ยวข้อง</span>
+                        </h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">พาหนะผู้บาดเจ็บ <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2" id="victim-vehicle-group">
+                            <button type="button" class="chip-btn" data-value="ขับขี่ จยย.">ขับขี่ จยย.</button>
+                            <button type="button" class="chip-btn" data-value="ซ้อน จยย.">ซ้อน จยย.</button>
+                            <button type="button" class="chip-btn" data-value="ขับรถยนต์">ขับรถยนต์</button>
+                            <button type="button" class="chip-btn" data-value="โดยสารรถยนต์">โดยสารรถยนต์</button>
+                            <button type="button" class="chip-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
+                            <button type="button" class="chip-btn" data-value="ขับขี่ จักรยาน">ขับขี่ จักรยาน</button>
+                            <button type="button" class="chip-btn" data-value="ซ้อน จักรยาน">ซ้อน จักรยาน</button>
+                            <button type="button" class="chip-btn" data-value="ขับรถบรรทุก">ขับรถบรรทุก</button>
+                            <button type="button" class="chip-btn" data-value="โดยสารรถบรรทุก">โดยสารรถบรรทุก</button>
+                            <button type="button" class="chip-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
+                        </div>
+                        <input type="hidden" name="victim_vehicle" id="victim-vehicle-value" required>
+                        <input type="text" id="victim-vehicle-other-text" name="victim_vehicle_other_text" class="form-input other-text-input" placeholder="ระบุพาหนะผู้บาดเจ็บ">
+                    </div>
+
+                    <div class="pt-1">
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">พาหนะคู่กรณี <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="other-party-vehicle-group">
+                            <button type="button" class="chip-btn" data-value="ไม่มี">ไม่มี (ล้มเอง)</button>
+                            <button type="button" class="chip-btn" data-value="จยย.">จยย.</button>
+                            <button type="button" class="chip-btn" data-value="รถยนต์">รถยนต์</button>
+                            <button type="button" class="chip-btn" data-value="รถบรรทุก">รถบรรทุก</button>
+                            <button type="button" class="chip-btn" data-value="จักรยาน">จักรยาน</button>
+                            <button type="button" class="chip-btn" data-value="คนเดินเท้า">คนเดินเท้า</button>
+                            <button type="button" class="chip-btn" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
+                        </div>
+                        <input type="hidden" name="other_party_vehicle" id="other-party-vehicle-value" required>
+                        <input type="text" id="other-party-vehicle-other-text" name="other_party_vehicle_other_text" class="form-input other-text-input" placeholder="ระบุพาหนะคู่กรณี">
+                    </div>
+                </section>
+
+                <!-- Card 4: Severity, Treatment & Reporter -->
+                <section class="glass-card p-5 space-y-4">
+                    <div class="pb-2.5 border-b border-slate-100">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2.5">
+                            <span class="step-badge">4</span>
+                            <span>ระดับความรุนแรงและผลการรักษา</span>
+                        </h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">ระดับความรุนแรง (Triage L1–L5) <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="severity-level-group">
+                            <button type="button" class="sev-btn" data-value="L1">
+                                <span class="sev-dot"></span>
+                                <span class="sev-code">L1</span>
+                                <span class="sev-desc">วิกฤต</span>
+                            </button>
+                            <button type="button" class="sev-btn" data-value="L2">
+                                <span class="sev-dot"></span>
+                                <span class="sev-code">L2</span>
+                                <span class="sev-desc">ฉุกเฉินมาก</span>
+                            </button>
+                            <button type="button" class="sev-btn" data-value="L3">
+                                <span class="sev-dot"></span>
+                                <span class="sev-code">L3</span>
+                                <span class="sev-desc">เร่งด่วน</span>
+                            </button>
+                            <button type="button" class="sev-btn" data-value="L4">
+                                <span class="sev-dot"></span>
+                                <span class="sev-code">L4</span>
+                                <span class="sev-desc">ไม่รุนแรง</span>
+                            </button>
+                            <button type="button" class="sev-btn col-span-2 sm:col-span-1" data-value="L5">
+                                <span class="sev-dot"></span>
+                                <span class="sev-code">L5</span>
+                                <span class="sev-desc">ทั่วไป</span>
+                            </button>
+                        </div>
+                        <input type="hidden" name="severity_level" id="severity-level-value" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">ผลการรักษา <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="treatment-result-group">
+                            <button type="button" class="chip-btn" data-value="กลับบ้าน">กลับบ้าน</button>
+                            <button type="button" class="chip-btn" data-value="Admit">Admit</button>
+                            <button type="button" class="chip-btn" data-value="ส่งต่อ">ส่งต่อ</button>
+                            <button type="button" class="chip-btn" data-value="เสียชีวิต">เสียชีวิต</button>
+                            <button type="button" class="chip-btn col-span-2 sm:col-span-1" data-value="อื่นๆ">อื่นๆ ระบุ...</button>
+                        </div>
+                        <input type="hidden" name="treatment_result" id="treatment-result-value" required>
+                        <input type="text" id="treatment-result-other-text" name="treatment_result_other_text" class="form-input other-text-input" placeholder="ระบุผลการรักษา">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label for="reporter-name" class="block text-xs font-semibold text-slate-600 mb-1.5">ผู้รายงาน <span class="text-red-500">*</span> <span class="text-slate-400 font-normal">(จำชื่อให้อัตโนมัติ)</span></label>
+                            <input type="text" id="reporter-name" name="reporter_name" class="form-input" placeholder="ระบุชื่อผู้รายงาน" required>
+                        </div>
+                        <div>
+                            <label for="remarks" class="block text-xs font-semibold text-slate-600 mb-1.5">หมายเหตุ <span class="text-slate-400 font-normal">(ไม่บังคับ)</span></label>
+                            <input type="text" id="remarks" name="remarks" class="form-input" placeholder="รายละเอียดเพิ่มเติม">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Action Bar (Full Width across both columns) -->
+            <div class="lg:col-span-12 glass-card p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <button type="submit" id="submit-btn" class="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-brand-700 to-brand-600 hover:from-brand-800 hover:to-brand-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-brand-700/20 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    ส่งรายงานอุบัติเหตุ
+                </button>
+                <button type="button" id="no-incident-btn" class="sm:w-auto py-3 px-5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-semibold text-sm transition disabled:opacity-50 whitespace-nowrap">
                     รายงาน "ไม่มีเหตุในเวร"
+                </button>
+                <button type="reset" class="sm:w-32 py-3 px-5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-semibold text-sm transition whitespace-nowrap">
+                    ล้างฟอร์ม
                 </button>
             </div>
         </form>
     </main>
 
-    <footer class="text-center py-6 text-slate-400 text-xs">
+    <footer class="relative z-10 text-center py-5 text-slate-500 text-xs">
         <p>งานผู้ป่วยอุบัติเหตุฉุกเฉินและนิติเวช · โรงพยาบาลเจาะไอร้อง</p>
     </footer>
 
