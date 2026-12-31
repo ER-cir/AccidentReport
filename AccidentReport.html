@@ -409,7 +409,7 @@
                 const reporter = cleanedValues[12] || 'ไม่ระบุ';
                 const notes = cleanedValues[idxNotes] || 'ไม่มี';
                 const severity = normalizeSeverity(cleanedValues[idxSeverity]);
-                const noIncident = notes.includes('ไม่มีเหตุในเวร');
+                const noIncident = notes.includes('ไม่มีเหตุในเวร') || name.includes('ไม่มีเหตุในเวร');
 
                 const deceasedCount = treatment.includes('เสียชีวิต') ? 1 : 0;
                 const injuredCount = (!noIncident && deceasedCount === 0 && treatment && treatment !== 'N/A' && treatment !== 'ไม่ระบุ' && treatment !== '-') ? 1 : 0;
@@ -566,11 +566,12 @@
             if (overallSummaryChart) {
                 overallSummaryChart.destroy();
             }
-            const admitCount = data.filter(row => row['ผลการรักษา'].includes('Admit')).length;
-            const referCount = data.filter(row => row['ผลการรักษา'].includes('ส่งต่อ')).length;
-            const homeCount = data.filter(row => row['ผลการรักษา'].includes('กลับบ้าน')).length;
-            const totalInjured = data.reduce((sum, row) => sum + row['ผู้บาดเจ็บ'], 0);
-            const totalDeceased = data.reduce((sum, row) => sum + row['ผู้เสียชีวิต'], 0);
+            const incidents = data.filter(row => !row['ไม่มีเหตุ']);
+            const admitCount = incidents.filter(row => row['ผลการรักษา'].includes('Admit')).length;
+            const referCount = incidents.filter(row => row['ผลการรักษา'].includes('ส่งต่อ')).length;
+            const homeCount = incidents.filter(row => row['ผลการรักษา'].includes('กลับบ้าน')).length;
+            const totalInjured = incidents.reduce((sum, row) => sum + row['ผู้บาดเจ็บ'], 0);
+            const totalDeceased = incidents.reduce((sum, row) => sum + row['ผู้เสียชีวิต'], 0);
 
             const ctx = document.getElementById('overall-summary-chart').getContext('2d');
             overallSummaryChart = new Chart(ctx, {
@@ -696,8 +697,9 @@
                 });
             };
 
-            locationsPieChart = makeBarChart('locations-pie-chart', top5(data, 'สถานที่เกิดเหตุ'), 0);
-            datesPieChart = makeBarChart('dates-pie-chart', top5(data, 'วันที่เกิดเหตุ'), 3, (d) => {
+            const incidents = data.filter(row => !row['ไม่มีเหตุ']);
+            locationsPieChart = makeBarChart('locations-pie-chart', top5(incidents, 'สถานที่เกิดเหตุ'), 0);
+            datesPieChart = makeBarChart('dates-pie-chart', top5(incidents, 'วันที่เกิดเหตุ'), 3, (d) => {
                 const dt = parseSheetDate(d);
                 return dt ? thaiShortDate(dt) : d;
             });

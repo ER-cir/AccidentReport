@@ -346,7 +346,15 @@
         }
 
         function emptyStats() {
-            return { death: 0, home: 0, admit: 0, refer: 0, total: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0 };
+            return { reports: 0, death: 0, home: 0, admit: 0, refer: 0, total: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0 };
+        }
+
+        function isNoIncidentRow(row) {
+            const nKey = findKey(row, ['ชื่อ', 'name']);
+            const noteKey = findKey(row, ['หมายเหตุ', 'remarks', 'note']);
+            const nameVal = nKey ? (row[nKey] || '') : '';
+            const noteVal = noteKey ? (row[noteKey] || '') : '';
+            return nameVal.includes('ไม่มีเหตุในเวร') || noteVal.includes('ไม่มีเหตุในเวร');
         }
 
         function processData(data) {
@@ -370,6 +378,15 @@
 
                 if (matchedDate) {
                     row._matchedDate = matchedDate; // Cache for filtering
+                    row._noIncident = isNoIncidentRow(row);
+                    dailyStatsStore[matchedDate].reports++;
+                    overallStatsStore.reports++;
+
+                    if (row._noIncident) {
+                        row._severity = '';
+                        return;
+                    }
+
                     const oKey = findKey(row, ['ผลการรักษา', 'สถานะ', 'outcome', 'status']);
                     const val = (row[oKey] || '').toLowerCase();
                     
@@ -425,8 +442,8 @@
 
             rawDataStore.forEach(row => {
                 // Modified filter: Ensure record belongs to the surveillance period
-                // only show rows that have a matched target date
-                if (!row._matchedDate) return; 
+                // only show rows that have a matched target date and exclude "ไม่มีเหตุในเวร"
+                if (!row._matchedDate || row._noIncident) return; 
 
                 if (currentView === 'all' || row._matchedDate === currentView) {
                     const nKey = findKey(row, ['ชื่อ', 'name']);
@@ -541,7 +558,7 @@
             const start = parseDMY(TARGET_DATES[0]);
             const end = parseDMY(TARGET_DATES[TARGET_DATES.length - 1]);
             const totalDays = TARGET_DATES.length;
-            const todayKey = `${today.getDate()}/${today.getMonth()+1}/${today.getFullYear()}`;
+            const todayKey = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth()+1).padStart(2, '0')}/${today.getFullYear()}`;
             const todayStats = dailyStatsStore[todayKey];
             const inPeriod = t0 >= start && t0 <= end;
 
@@ -558,9 +575,12 @@
                 const dayNo = Math.round((t0 - start)/86400000) + 1;
                 badgeCls = 'bg-brand-50 text-brand-700 border-brand-100';
                 badgeTxt = `วันที่ ${dayNo} / ${totalDays}`;
-                if (!todayStats || todayStats.total === 0) {
+                if (!todayStats || todayStats.reports === 0) {
                     boxCls = 'bg-red-50 text-red-800 border-red-200';
                     boxHtml = `<span class="text-lg leading-none">⚠️</span><div><b>ยังไม่มีรายงานอุบัติเหตุวันนี้ (${shortThai(t0)})</b><br>กรุณาบันทึกรายงานประจำเวรก่อน 24:00 น. <a href="${FORM_LINK}" class="font-bold underline underline-offset-2">ไปที่ฟอร์มรายงาน →</a></div>`;
+                } else if (todayStats.total === 0) {
+                    boxCls = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                    boxHtml = `<span class="text-lg leading-none">✅</span><div><b>รายงานวันนี้แล้ว</b> — ไม่มีอุบัติเหตุ (${todayStats.reports} รายการ "ไม่มีเหตุในเวร") · <a href="${FORM_LINK}" class="font-bold underline underline-offset-2">ฟอร์มรายงาน →</a></div>`;
                 } else {
                     boxCls = 'bg-emerald-50 text-emerald-800 border-emerald-200';
                     boxHtml = `<span class="text-lg leading-none">✅</span><div><b>รายงานวันนี้แล้ว</b> — ${todayStats.total} ราย (เสียชีวิต ${todayStats.death}) · <a href="${FORM_LINK}" class="font-bold underline underline-offset-2">ฟอร์มรายงาน →</a></div>`;
@@ -573,10 +593,10 @@
             let chips = '';
             TARGET_DATES.forEach(ds => {
                 const d = parseDMY(ds);
-                const st = dailyStatsStore[ds] || { total: 0, death: 0 };
+                const st = dailyStatsStore[ds] || { reports: 0, total: 0, death: 0 };
                 const isToday = d.getTime() === t0.getTime();
                 const isPast = d < t0;
-                const reported = st.total > 0;
+                const reported = st.reports > 0;
                 let cls = 'bg-slate-50 border-slate-200 text-slate-500';
                 if (reported) cls = 'bg-brand-50 border-brand-200 text-brand-800';
                 if (isToday && !reported) cls = 'bg-red-50 border-red-300 text-red-700';
@@ -585,7 +605,7 @@
                     <div class="rounded-xl border p-2 text-center ${cls} ${isToday ? 'ring-2 ring-offset-1 ring-brand-500' : ''}">
                         <div class="text-[10px] font-semibold uppercase tracking-wide">${isToday ? 'วันนี้' : ds.substring(0,5)}</div>
                         <div class="text-xl font-bold leading-tight mt-0.5">${reported ? st.total : (isPast ? '✕' : '–')}</div>
-                        <div class="text-[10px] opacity-80">${reported ? 'ราย' : (isPast ? 'ไม่ส่ง' : 'ยังไม่ถึง')}</div>
+                        <div class="text-[10px] opacity-80">${reported ? (st.total === 0 ? 'ไม่มีเหตุ' : 'ราย') : (isPast ? 'ไม่ส่ง' : 'ยังไม่ถึง')}</div>
                     </div>`;
             });
 
@@ -607,7 +627,7 @@
                 const d = btn.getAttribute('data-date');
                 if (d === 'all') return;
                 const st = dailyStatsStore[d];
-                const rep = st && st.total > 0;
+                const rep = st && st.reports > 0;
                 btn.textContent = ds2label(d) + (rep ? ' ✓' : (parseDMY(d) < t0 ? ' ✕' : ''));
             });
         }

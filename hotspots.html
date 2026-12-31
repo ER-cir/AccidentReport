@@ -160,11 +160,11 @@
                 const text = await res.text();
                 const lines = text.trim().split('\n').slice(1);
 
-                const records = lines.map(parseCSVRow).filter(c => c.length > 8 && c[8]).map(c => ({
+                const records = lines.map(parseCSVRow).filter(c => c.length > 8 && c[8] && c[8].trim() !== '-').map(c => ({
                     date: c[1] || '',
                     location: c[8] || '',
-                    notes: c[15] || '',
-                    noIncident: (c[15] || '').includes('ไม่มีเหตุในเวร')
+                    notes: c[13] || '',
+                    noIncident: (c[13] || '').includes('ไม่มีเหตุในเวร') || (c[4] || '').includes('ไม่มีเหตุในเวร')
                 })).filter(r => !r.noIncident);
 
                 document.getElementById('total-count').textContent = records.length;
