@@ -3,16 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard ข้อมูลผู้ป่วยอุบัติเหตุจราจร (7 วันอันตราย)</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="theme-color" content="#0f766e">
+    <title>7 วันอันตราย · อุบัติเหตุจราจร รพ.เจาะไอร้อง</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <meta name="theme-color" content="#0f766e">
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { theme: { extend: { colors: { brand: {50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a'} }, fontFamily: { sans: ['"Noto Sans Thai"', 'system-ui', 'sans-serif'] } } } };
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a'
+                        }
+                    },
+                    fontFamily: { sans: ['"Noto Sans Thai"', 'system-ui', 'sans-serif'] }
+                }
+            }
+        };
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body {
             font-family: 'Noto Sans Thai', system-ui, sans-serif;
@@ -35,7 +53,7 @@
             background-image: url("logo_watermark.png");
             background-repeat: repeat;
             background-size: 240px auto;
-            opacity: 0.065;
+            opacity: 0.055;
             transform: rotate(-8deg);
         }
         .bg-watermark-center {
@@ -47,228 +65,494 @@
             background-repeat: no-repeat;
             background-position: center 54%;
             background-size: min(440px, 65vw) auto;
-            opacity: 0.045;
+            opacity: 0.04;
         }
         @media print {
-            .bg-watermark-wrap, .bg-watermark-center { display: none !important; }
+            .bg-watermark-wrap, .bg-watermark-center, #sidebar, #sidebar-backdrop, #topbar { display: none !important; }
+            #main-shell { margin-left: 0 !important; }
         }
-        .ny-content .bg-white {
-            background-color: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
+
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(203, 213, 225, 0.65);
+            box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06);
         }
-        .chart-container { position: relative; height: 300px; width: 100%; }
-        .table-container { overflow-x: auto; max-height: 500px; }
-        .tab-active { background-color: #0d9488; color: white; border-color: #0d9488; box-shadow: 0 4px 6px -1px rgb(13 148 136 / 0.25); }
+
+        .kpi-card-teal {
+            background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+            box-shadow: 0 10px 24px -10px rgba(15, 118, 110, 0.45);
+        }
+        .kpi-card-amber {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 10px 24px -10px rgba(217, 119, 6, 0.42);
+        }
+        .kpi-card-sky {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            box-shadow: 0 10px 24px -10px rgba(3, 105, 161, 0.42);
+        }
+        .kpi-card-red {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            box-shadow: 0 10px 24px -10px rgba(185, 28, 28, 0.42);
+        }
+
+        .tab-active {
+            background-color: #0f766e !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px -2px rgba(15, 118, 110, 0.35);
+        }
+
+        @media (min-width: 1024px) {
+            body.sidebar-collapsed #sidebar { width: 4.75rem; }
+            body.sidebar-collapsed #main-shell { margin-left: 4.75rem; }
+            body.sidebar-collapsed .sidebar-label { display: none; }
+            body.sidebar-collapsed .sidebar-section-title { display: none; }
+            body.sidebar-collapsed .sidebar-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+            body.sidebar-collapsed .sidebar-brand-text { display: none; }
+        }
+
+        .timeline-list { position: relative; }
+        .timeline-item { position: relative; }
+        .timeline-line {
+            position: absolute;
+            top: 2rem;
+            bottom: -0.75rem;
+            left: 50%;
+            width: 1.5px;
+            background: #e2e8f0;
+            transform: translateX(-50%);
+        }
+        .timeline-item:last-child .timeline-line { display: none; }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
-        .logo-shadow { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1)); }
-        thead th { position: sticky; top: 0; background-color: #f8fafc; z-index: 10; border-bottom: 2px solid #e2e8f0; }
-        .status-badge { transition: all 0.2s; }
-        .status-badge:hover { transform: translateY(-1px); }
     </style>
 </head>
-<body class="p-4 md:p-8">
+<body class="text-slate-900 antialiased">
+
     <!-- Soft Hospital Logo Watermark Layers -->
     <div class="bg-watermark-wrap" aria-hidden="true">
         <div class="bg-watermark-tile"></div>
     </div>
     <div class="bg-watermark-center" aria-hidden="true"></div>
 
-    <div class="ny-content relative z-10 max-w-7xl mx-auto">
-        
-        <!-- Header -->
-        <header class="sticky top-0 z-40 bg-slate-800/95 backdrop-blur-md text-white shadow-md border-b border-slate-700/60 -mx-4 md:-mx-8 -mt-4 md:-mt-8 mb-8">
-            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <div class="w-10 h-10 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0 shadow ring-1 ring-white/20">
-                    <img src="logo_cho_airong.png" alt="โลโก้ รพ.เจาะไอร้อง" class="w-full h-full object-contain">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/45 z-40 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 z-50 w-60 bg-white/95 backdrop-blur-md border-r border-slate-200/80 flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0 shadow-lg lg:shadow-sm">
+        <div class="h-16 px-4 bg-slate-800 text-white flex items-center gap-3 shrink-0 border-b border-slate-700/60">
+            <div class="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0 shadow ring-1 ring-white/20">
+                <img src="logo_cho_airong.png" alt="โลโก้ รพ.เจาะไอร้อง" class="w-full h-full object-contain">
+            </div>
+            <div class="sidebar-brand-text leading-tight min-w-0">
+                <div class="font-bold text-sm truncate">อุบัติเหตุจราจร</div>
+                <div class="text-[11px] text-slate-300/90 truncate">รพ.เจาะไอร้อง</div>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+            <div class="sidebar-section-title px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">เมนูหลัก</div>
+
+            <a href="AccidentReport.html" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium transition-colors" title="แดชบอร์ด">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-10h8V3h-8v8z"/></svg>
+                <span class="sidebar-label text-sm truncate">แดชบอร์ด</span>
+            </a>
+
+            <a href="AccidentReportForm.html" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium transition-colors" title="ฟอร์มรายงาน">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span class="sidebar-label text-sm truncate">ฟอร์มรายงาน</span>
+            </a>
+
+            <a href="Newyear.html" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-50 text-brand-700 font-semibold border border-brand-100/80" title="7 วันอันตราย">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                <span class="sidebar-label text-sm truncate">7 วันอันตราย</span>
+            </a>
+
+            <a href="hotspots.html" class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium transition-colors" title="แผนที่">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="sidebar-label text-sm truncate">แผนที่</span>
+            </a>
+
+            <div class="pt-4 mt-4 border-t border-slate-100">
+                <div class="sidebar-section-title px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">ส่วนในหน้านี้</div>
+                <a href="#dangerAlert" class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brand-700 text-xs font-medium transition-colors">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="sidebar-label truncate">รายงานรายวัน</span>
+                </a>
+                <a href="#section-charts" class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brand-700 text-xs font-medium transition-colors">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                    <span class="sidebar-label truncate">ภาพรวมและกราฟ</span>
+                </a>
+                <a href="#section-triage" class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brand-700 text-xs font-medium transition-colors">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span class="sidebar-label truncate">ความรุนแรง L1–L5</span>
+                </a>
+                <a href="#section-patients" class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brand-700 text-xs font-medium transition-colors">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                    <span class="sidebar-label truncate">รายชื่อผู้ป่วย</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-brand-text p-3 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
+            <div class="font-semibold text-slate-600">งานอุบัติเหตุฉุกเฉินฯ</div>
+            <div>โรงพยาบาลเจาะไอร้อง</div>
+        </div>
+    </aside>
+
+    <!-- Main Shell -->
+    <div id="main-shell" class="relative z-10 lg:ml-60 min-h-screen flex flex-col transition-all duration-200">
+
+        <!-- Top Bar -->
+        <header id="topbar" class="sticky top-0 z-30 h-16 bg-slate-800/95 backdrop-blur-md text-white shadow-sm border-b border-slate-700/60 px-4 md:px-6 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="sidebar-toggle-btn" type="button" class="p-2 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors" aria-label="เปิด/ปิดแถบเมนู">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="flex items-center gap-2.5 lg:hidden min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-white/95 p-0.5 flex items-center justify-center shrink-0">
+                        <img src="logo_cho_airong.png" alt="โลโก้" class="w-full h-full object-contain">
+                    </div>
+                    <div class="leading-tight truncate">
+                        <div class="font-bold text-sm truncate">7 วันอันตราย</div>
+                        <div class="text-[11px] text-slate-300 truncate">รพ.เจาะไอร้อง</div>
+                    </div>
                 </div>
-                <div class="leading-tight flex-1 min-w-0">
-                    <div class="font-bold text-base sm:text-lg truncate">7 วันอันตราย</div>
-                    <div class="text-xs text-slate-300/90">รพ.เจาะไอร้อง</div>
+                <div class="hidden lg:block min-w-0">
+                    <h1 class="font-bold text-base truncate flex items-center gap-2">
+                        <span>สรุปอุบัติเหตุจราจร · 7 วันอันตราย</span>
+                        <span class="inline-block w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    </h1>
+                    <p class="text-[11px] text-slate-300 truncate">ช่วงเฝ้าระวัง 29 ธ.ค. 69 – 4 ม.ค. 70</p>
                 </div>
-                <nav class="flex items-center gap-1 text-sm w-full sm:w-auto overflow-x-auto">
-                    <a href="AccidentReport.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">แดชบอร์ด</a>
-                    <a href="AccidentReportForm.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">ฟอร์มรายงาน</a>
-                    <a href="Newyear.html" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold whitespace-nowrap">7 วันอันตราย</a>
-                <a href="hotspots.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-700 whitespace-nowrap">แผนที่</a>
-            </nav>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="refreshBtn" type="button" class="p-2 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors" title="อัปเดตข้อมูล">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+                <a href="AccidentReportForm.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>บันทึกเหตุ</span>
+                </a>
             </div>
         </header>
 
-        <!-- 7 วันอันตราย : Daily Report Alert -->
-        <section id="dangerAlert" class="mb-6"></section>
+        <!-- Page Workspace -->
+        <main class="flex-1 w-full max-w-[1440px] mx-auto p-4 md:p-6 space-y-6">
 
-        <!-- Dashboard Controller -->
-        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-                <h3 class="text-xl font-bold text-slate-700">สรุปข้อมูลภาพรวม</h3>
-                <p class="text-slate-500 font-medium flex items-center gap-2 text-sm mt-1">
-                    <span class="inline-block w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-                    ช่วงเฝ้าระวัง: 29 ธ.ค. 2569 - 4 ม.ค. 2570
-                </p>
-            </div>
-            <div class="flex flex-wrap gap-3">
-                <button id="refreshBtn" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-2xl text-sm font-semibold transition-all flex items-center gap-2 shadow-lg hover:shadow-brand-200 active:scale-95">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    อัปเดตข้อมูล
-                </button>
-            </div>
-        </div>
+            <!-- 7 วันอันตราย : Daily Report Alert -->
+            <section id="dangerAlert"></section>
 
-        <!-- Date Tabs -->
-        <div class="mb-8 overflow-x-auto pb-2">
-            <div id="dateTabs" class="flex p-1.5 bg-slate-200/50 rounded-2xl w-max min-w-full">
-                <button data-date="all" class="tab-item px-8 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap tab-active">
-                    รวมทั้งหมด
-                </button>
-            </div>
-        </div>
-
-        <!-- Summary Statistics -->
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-            <div class="col-span-2 lg:col-span-1 bg-brand-600 p-6 rounded-3xl shadow-lg shadow-brand-100 text-white">
-                <p class="text-brand-100 text-xs uppercase font-bold tracking-widest">บาดเจ็บรวม</p>
-                <h2 id="totalInjuries" class="text-5xl font-bold mt-2">0</h2>
-                <p id="viewLabel" class="text-[11px] text-brand-200 mt-3 font-medium uppercase tracking-wider">ข้อมูลสะสม</p>
-            </div>
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 border-b-4 border-b-red-500">
-                <p class="text-slate-500 text-xs uppercase font-bold tracking-widest">เสียชีวิต</p>
-                <h2 id="totalDeath" class="text-4xl font-bold text-red-600 mt-2">0</h2>
-                <p class="text-[10px] text-slate-400 mt-2 font-medium">Fatalities</p>
-            </div>
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 border-b-4 border-b-green-500">
-                <p class="text-slate-500 text-xs uppercase font-bold tracking-widest">กลับบ้าน</p>
-                <h2 id="totalHome" class="text-4xl font-bold text-green-600 mt-2">0</h2>
-                <p class="text-[10px] text-slate-400 mt-2 font-medium">Discharged</p>
-            </div>
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 border-b-4 border-b-blue-500">
-                <p class="text-slate-500 text-xs uppercase font-bold tracking-widest">Admit</p>
-                <h2 id="totalAdmit" class="text-4xl font-bold text-blue-600 mt-2">0</h2>
-                <p class="text-[10px] text-slate-400 mt-2 font-medium">Hospitalized</p>
-            </div>
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 border-b-4 border-b-yellow-500">
-                <p class="text-slate-500 text-xs uppercase font-bold tracking-widest">ส่งต่อ</p>
-                <h2 id="totalRefer" class="text-4xl font-bold text-yellow-600 mt-2">0</h2>
-                <p class="text-[10px] text-slate-400 mt-2 font-medium">Referral</p>
-            </div>
-        </div>
-
-        <!-- Severity L1-L5 Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
-            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-red-100 flex items-center justify-between">
-                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700">L1</span><div class="text-[11px] text-slate-400 mt-1">วิกฤต</div></div>
-                <span id="sevL1" class="text-2xl font-bold text-red-600">0</span>
-            </div>
-            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-pink-100 flex items-center justify-between">
-                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-pink-100 text-pink-700">L2</span><div class="text-[11px] text-slate-400 mt-1">ฉุกเฉินมาก</div></div>
-                <span id="sevL2" class="text-2xl font-bold text-pink-600">0</span>
-            </div>
-            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-amber-100 flex items-center justify-between">
-                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">L3</span><div class="text-[11px] text-slate-400 mt-1">เร่งด่วน</div></div>
-                <span id="sevL3" class="text-2xl font-bold text-amber-600">0</span>
-            </div>
-            <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-emerald-100 flex items-center justify-between">
-                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">L4</span><div class="text-[11px] text-slate-400 mt-1">ไม่รุนแรง</div></div>
-                <span id="sevL4" class="text-2xl font-bold text-emerald-600">0</span>
-            </div>
-            <div class="col-span-2 sm:col-span-1 bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
-                <div><span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">L5</span><div class="text-[11px] text-slate-400 mt-1">ทั่วไป</div></div>
-                <span id="sevL5" class="text-2xl font-bold text-slate-600">0</span>
-            </div>
-        </div>
-
-        <!-- Charts Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-1.5 h-6 bg-brand-600 rounded-full"></span>
-                        แนวโน้มจำนวนผู้บาดเจ็บรายวัน
-                    </h3>
+            <!-- Date Selector Tabs -->
+            <section class="overflow-x-auto pb-1">
+                <div id="dateTabs" class="inline-flex p-1.5 glass-card rounded-2xl gap-1 min-w-full sm:min-w-0">
+                    <button type="button" data-date="all" class="tab-item px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap tab-active">
+                        รวมทั้งหมด 7 วัน
+                    </button>
                 </div>
-                <div class="chart-container">
-                    <canvas id="dailyChart"></canvas>
-                </div>
-            </div>
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-                    <span class="w-1.5 h-6 bg-orange-500 rounded-full"></span>
-                    ผลการรักษา <span id="chartSubLabel" class="text-sm font-normal text-slate-400">(ทั้งหมด)</span>
-                </h3>
-                <div class="chart-container">
-                    <canvas id="outcomeChart"></canvas>
-                </div>
-            </div>
-        </div>
+            </section>
 
-        <!-- Detailed List -->
-        <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-            <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-1.5 h-6 bg-slate-400 rounded-full"></span>
-                        รายชื่อผู้ป่วย
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-1" id="tableDateLabel">แสดงผลทั้งหมด</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <div class="relative">
-                        <input type="text" id="tableSearch" placeholder="ค้นหาชื่อ..." class="pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none w-full md:w-64">
-                        <svg class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <!-- ROW 1: Daily Trend Card (8 cols) + Outcome/Severity Donut (4 cols) -->
+            <section id="section-charts" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <!-- Left 8 cols -->
+                <div class="xl:col-span-8 glass-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">แนวโน้มผู้ประสบเหตุรายวัน (7 วันอันตราย)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">เปรียบเทียบจำนวนผู้บาดเจ็บทั้งหมดกับกลุ่ม Admit / ส่งต่อ / เสียชีวิต</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs text-slate-500">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-700"></span>ผู้ประสบเหตุ</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Admit / ส่งต่อ / เสียชีวิต</span>
+                        </div>
                     </div>
-                    <span id="rowCount" class="text-xs font-bold text-brand-600 bg-brand-50 border border-brand-100 px-4 py-2 rounded-xl whitespace-nowrap">0 รายการ</span>
-                </div>
-            </div>
-            <div class="table-container">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="text-slate-600 text-[11px] uppercase tracking-wider whitespace-nowrap">
-                            <th class="px-6 py-4 font-bold">วัน/เวลา</th>
-                            <th class="px-6 py-4 font-bold">ชื่อ-นามสกุล</th>
-                            <th class="px-6 py-4 font-bold">สถานที่</th>
-                            <th class="px-6 py-4 font-bold">พาหนะ</th>
-                            <th class="px-6 py-4 font-bold">คู่กรณี</th>
-                            <th class="px-6 py-4 font-bold">ระดับ</th>
-                            <th class="px-6 py-4 font-bold">ผลการรักษา</th>
-                        </tr>
-                    </thead>
-                    <tbody id="detailTableBody" class="text-sm text-slate-700 divide-y divide-slate-100">
-                        <tr><td colspan="7" class="px-6 py-12 text-center text-slate-400 italic">เตรียมพร้อมดึงข้อมูล...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
 
-        <footer class="mt-12 text-center pb-12 border-t border-slate-200 pt-8">
-            <p class="text-slate-400 text-xs font-semibold tracking-widest uppercase mb-2">
-                งานข้อมูลและสารสนเทศทางการแพทย์
-            </p>
-            <p class="text-slate-300 text-[10px] uppercase font-bold tracking-widest">
-                Traffic Surveillance System &copy; 2026 Cho-airong Hospital
-            </p>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 py-4 items-center">
+                        <div class="md:col-span-4 space-y-4">
+                            <div>
+                                <div id="totalInjuries" class="text-4xl font-bold text-slate-800 tracking-tight">0</div>
+                                <div id="viewLabel" class="text-xs text-slate-500 mt-0.5">ยอดรวมสะสม 7 วัน</div>
+                            </div>
+                            <div>
+                                <div id="totalReports" class="text-xl font-bold text-brand-700">0</div>
+                                <div class="text-xs text-slate-500 mt-0.5">รายงานที่ส่งเข้ามารวม (รวมไม่มีเหตุ)</div>
+                            </div>
+                            <a href="AccidentReport.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold shadow-sm transition-colors">
+                                <span>ดูแดชบอร์ดสะสมทั้งหมด</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                        <div class="md:col-span-8">
+                            <div class="relative h-56 sm:h-60">
+                                <canvas id="dailyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom 4 Sub-Metric Footer -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] text-slate-400 truncate">กลับบ้าน (D/C)</div>
+                                <div id="subHome" class="text-base font-bold text-slate-800">0</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] text-slate-400 truncate">Admit</div>
+                                <div id="subAdmit" class="text-base font-bold text-slate-800">0</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] text-slate-400 truncate">ส่งต่อ (Refer)</div>
+                                <div id="subRefer" class="text-base font-bold text-slate-800">0</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[11px] text-slate-400 truncate">เสียชีวิต</div>
+                                <div id="subDeath" class="text-base font-bold text-slate-800">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 4 cols: Donut Chart -->
+                <div class="xl:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div>
+                            <h2 id="donutTitle" class="text-base font-bold text-slate-800">สัดส่วนผลการรักษา</h2>
+                            <p id="chartSubLabel" class="text-[11px] text-slate-400">(สะสมทั้งหมด)</p>
+                        </div>
+                        <div class="inline-flex rounded-full bg-slate-100 p-0.5 text-[11px] font-semibold">
+                            <button type="button" id="donutModeTreat" class="px-2.5 py-1 rounded-full bg-brand-700 text-white transition-colors">รักษา</button>
+                            <button type="button" id="donutModeSev" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-colors">L1–L5</button>
+                        </div>
+                    </div>
+                    <div class="relative h-52 my-2 flex items-center justify-center">
+                        <canvas id="outcomeChart"></canvas>
+                    </div>
+                    <div id="donutLegend" class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center"></div>
+                </div>
+            </section>
+
+            <!-- ROW 2: 4 Vibrant Gradient KPI Cards (Original Theme Palette) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="kpi-card-teal relative overflow-hidden rounded-2xl p-5 text-white">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="text-xs font-medium text-teal-100">ผู้ประสบเหตุรวม</div>
+                            <div id="kpiTotal" class="text-4xl font-bold mt-2 tracking-tight">0</div>
+                            <div id="kpiTotalSub" class="text-[11px] text-teal-100/90 mt-1.5">ช่วง 7 วันอันตราย</div>
+                        </div>
+                        <svg class="w-16 h-14 text-white/30 shrink-0" viewBox="0 0 64 52" fill="currentColor" aria-hidden="true">
+                            <rect x="4" y="28" width="7" height="20" rx="2"/>
+                            <rect x="16" y="18" width="7" height="30" rx="2"/>
+                            <rect x="28" y="24" width="7" height="24" rx="2"/>
+                            <rect x="40" y="10" width="7" height="38" rx="2"/>
+                            <rect x="52" y="16" width="7" height="32" rx="2"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="kpi-card-amber relative overflow-hidden rounded-2xl p-5 text-white">
+                    <svg class="absolute bottom-0 left-0 right-0 w-full h-14 text-white/15 pointer-events-none" viewBox="0 0 300 60" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+                        <path d="M0,35 C60,10 120,55 180,28 C230,5 270,38 300,22 L300,60 L0,60 Z"/>
+                    </svg>
+                    <div class="relative flex items-start justify-between">
+                        <div>
+                            <div class="text-xs font-medium text-amber-50">กลับบ้าน (D/C)</div>
+                            <div id="totalHome" class="text-4xl font-bold mt-2 tracking-tight">0</div>
+                            <div class="text-[11px] text-amber-50/90 mt-1.5">Discharged</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card-sky relative overflow-hidden rounded-2xl p-5 text-white">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="text-xs font-medium text-sky-100">Admit / ส่งต่อ</div>
+                            <div id="totalAdmitRefer" class="text-4xl font-bold mt-2 tracking-tight">0</div>
+                            <div id="admitReferBreakdown" class="text-[11px] text-sky-100/90 mt-1.5">Admit 0 · ส่งต่อ 0</div>
+                        </div>
+                        <svg class="w-20 h-12 text-white/60 shrink-0" viewBox="0 0 80 44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="2,34 16,24 28,28 42,14 56,20 76,8"/>
+                            <circle cx="42" cy="14" r="3" fill="currentColor"/>
+                            <circle cx="76" cy="8" r="3" fill="currentColor"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="kpi-card-red relative overflow-hidden rounded-2xl p-5 text-white">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="text-xs font-medium text-red-100">ผู้เสียชีวิต</div>
+                            <div id="totalDeath" class="text-4xl font-bold mt-2 tracking-tight">0</div>
+                            <div class="text-[11px] text-red-100/90 mt-1.5">Fatalities</div>
+                        </div>
+                        <svg class="w-16 h-14 text-white/25 shrink-0" viewBox="0 0 64 52" fill="currentColor" aria-hidden="true">
+                            <rect x="4" y="34" width="7" height="14" rx="2"/>
+                            <rect x="16" y="26" width="7" height="22" rx="2"/>
+                            <rect x="28" y="30" width="7" height="18" rx="2"/>
+                            <rect x="40" y="20" width="7" height="28" rx="2"/>
+                            <rect x="52" y="28" width="7" height="20" rx="2"/>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROW 3: Severity L1-L5 Strip (Clickable Filter) -->
+            <section id="section-triage">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider">ระดับความรุนแรง (Triage L1–L5) · คลิกเพื่อกรองรายชื่อ</h2>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <button type="button" data-sev-pick="L1" class="sev-pick-btn text-left glass-card rounded-2xl p-4 border-t-4 border-t-red-600 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700">L1</span>
+                            <span class="text-xs text-slate-400">วิกฤต</span>
+                        </div>
+                        <p id="sevL1" class="text-2xl font-bold text-red-600 mt-2">0</p>
+                    </button>
+                    <button type="button" data-sev-pick="L2" class="sev-pick-btn text-left glass-card rounded-2xl p-4 border-t-4 border-t-pink-600 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-pink-100 text-pink-700">L2</span>
+                            <span class="text-xs text-slate-400">ฉุกเฉินมาก</span>
+                        </div>
+                        <p id="sevL2" class="text-2xl font-bold text-pink-600 mt-2">0</p>
+                    </button>
+                    <button type="button" data-sev-pick="L3" class="sev-pick-btn text-left glass-card rounded-2xl p-4 border-t-4 border-t-amber-500 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">L3</span>
+                            <span class="text-xs text-slate-400">เร่งด่วน</span>
+                        </div>
+                        <p id="sevL3" class="text-2xl font-bold text-amber-600 mt-2">0</p>
+                    </button>
+                    <button type="button" data-sev-pick="L4" class="sev-pick-btn text-left glass-card rounded-2xl p-4 border-t-4 border-t-emerald-600 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700">L4</span>
+                            <span class="text-xs text-slate-400">ไม่รุนแรง</span>
+                        </div>
+                        <p id="sevL4" class="text-2xl font-bold text-emerald-600 mt-2">0</p>
+                    </button>
+                    <button type="button" data-sev-pick="L5" class="sev-pick-btn col-span-2 sm:col-span-1 text-left glass-card rounded-2xl p-4 border-t-4 border-t-slate-500 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">L5</span>
+                            <span class="text-xs text-slate-400">ทั่วไป</span>
+                        </div>
+                        <p id="sevL5" class="text-2xl font-bold text-slate-600 mt-2">0</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ROW 4: Recent Timeline (4 cols) + Patient List Table (8 cols) -->
+            <section id="section-patients" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                <!-- Left 4 cols: Recent 7-Day Activity Timeline -->
+                <div class="xl:col-span-4 glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">ความเคลื่อนไหวล่าสุด</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">รายการในช่วง 7 วันอันตราย</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-100">เรียงล่าสุด</span>
+                    </div>
+                    <div id="recentTimeline" class="timeline-list space-y-4">
+                        <p class="text-xs text-slate-400 text-center py-6">กำลังโหลด...</p>
+                    </div>
+                </div>
+
+                <!-- Right 8 cols: Patient Table (Dark Slate Header) -->
+                <div class="xl:col-span-8 glass-card rounded-2xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">รายชื่อผู้ป่วย</h3>
+                            <p id="tableDateLabel" class="text-xs text-slate-400 mt-0.5">แสดงข้อมูลทั้งหมด 7 วัน</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="rowCount" class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-100 px-3 py-1.5 rounded-full whitespace-nowrap">0 รายการ</span>
+                            <a href="AccidentReportForm.html" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold shadow-sm transition-colors whitespace-nowrap">+ เพิ่มรายงาน</a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4">
+                        <div class="sm:col-span-7 relative">
+                            <input type="text" id="tableSearch" placeholder="ค้นหาชื่อ, สถานที่, พาหนะ..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+                        </div>
+                        <select id="severityFilter" class="sm:col-span-3 px-2.5 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">ทุกระดับ L1–L5</option>
+                            <option value="L1">L1 วิกฤต</option>
+                            <option value="L2">L2 ฉุกเฉินมาก</option>
+                            <option value="L3">L3 เร่งด่วน</option>
+                            <option value="L4">L4 ไม่รุนแรง</option>
+                            <option value="L5">L5 ทั่วไป</option>
+                        </select>
+                        <button type="button" id="clearFilterBtn" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors">ล้าง</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-[11px] uppercase tracking-wider">
+                                    <th class="py-3 px-3 font-semibold rounded-l-xl whitespace-nowrap">วัน / เวลา</th>
+                                    <th class="py-3 px-3 font-semibold whitespace-nowrap">ชื่อ-นามสกุล</th>
+                                    <th class="py-3 px-3 font-semibold">สถานที่</th>
+                                    <th class="py-3 px-3 font-semibold whitespace-nowrap">พาหนะ / คู่กรณี</th>
+                                    <th class="py-3 px-3 font-semibold text-center whitespace-nowrap">ระดับ</th>
+                                    <th class="py-3 px-3 font-semibold rounded-r-xl whitespace-nowrap">ผลการรักษา</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailTableBody" class="text-xs sm:text-sm text-slate-700 divide-y divide-slate-100">
+                                <tr><td colspan="6" class="px-6 py-10 text-center text-slate-400">กำลังโหลดข้อมูล...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center py-6 text-slate-400 text-xs">
+            <p>งานผู้ป่วยอุบัติเหตุฉุกเฉินและนิติเวช · โรงพยาบาลเจาะไอร้อง</p>
         </footer>
+    </div>
 
-        <!-- Overlays -->
-        <div id="loading" class="fixed inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-50 hidden">
-            <div class="flex flex-col items-center">
-                <div class="animate-spin rounded-full h-16 w-16 border-4 border-brand-100 border-t-brand-600"></div>
-                <p class="mt-6 font-bold text-slate-700 animate-pulse text-lg">กำลังโหลดข้อมูลล่าสุด...</p>
-            </div>
+    <!-- Loading Overlay -->
+    <div id="loading" class="fixed inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="flex flex-col items-center">
+            <div class="animate-spin rounded-full h-14 w-14 border-4 border-brand-100 border-t-brand-600"></div>
+            <p class="mt-4 font-bold text-slate-700 text-base">กำลังโหลดข้อมูลล่าสุด...</p>
         </div>
+    </div>
 
-        <div id="errorBox" class="fixed bottom-6 right-6 max-w-sm p-5 bg-white shadow-2xl rounded-3xl border-l-8 border-l-red-500 hidden z-50 animate-bounce-in">
-            <div class="flex gap-4">
-                <div class="bg-red-100 p-2 rounded-full h-fit text-red-600">
-                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
-                </div>
-                <div>
-                    <p class="font-bold text-slate-800">การเชื่อมต่อผิดพลาด</p>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">ตรวจสอบการตั้งค่า "แชร์ไปยังเว็บ" ใน Google Sheets ของคุณ</p>
-                </div>
+    <!-- Error Toast -->
+    <div id="errorBox" class="fixed bottom-6 right-6 max-w-sm p-4 bg-white shadow-2xl rounded-2xl border-l-4 border-l-red-500 hidden z-50">
+        <div class="flex gap-3">
+            <div class="bg-red-100 p-2 rounded-full h-fit text-red-600">
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            </div>
+            <div>
+                <p class="font-bold text-slate-800 text-sm">การเชื่อมต่อผิดพลาด</p>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">ตรวจสอบการตั้งค่า "แชร์ไปยังเว็บ" ใน Google Sheets</p>
             </div>
         </div>
     </div>
@@ -276,27 +560,101 @@
     <script>
         const SHEET_ID = '1Y-0YaGgOU9OCopQ_UcreIoqORnMtQ-FkAAN3zItuyxo';
         const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+        const FORM_LINK = 'AccidentReportForm.html';
 
         const TARGET_DATES = [
             '29/12/2026', '30/12/2026', '31/12/2026',
             '01/01/2027', '02/01/2027', '03/01/2027', '04/01/2027'
         ];
+        const TH_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 
         let rawDataStore = [];
-        let dailyStatsStore = {}; 
-        let overallStatsStore = { death: 0, home: 0, admit: 0, refer: 0, total: 0 };
+        let dailyStatsStore = {};
+        let overallStatsStore = emptyStats();
         let currentView = 'all';
+        let currentDonutMode = 'treatment';
         let searchQuery = '';
+        let severityFilter = '';
 
         let dailyChartInstance = null;
         let outcomeChartInstance = null;
 
-        // --- Core Functions ---
+        // --- Sidebar Behavior ---
+        const sidebarEl = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        document.getElementById('sidebar-toggle-btn').addEventListener('click', () => {
+            if (window.innerWidth < 1024) {
+                const isOpen = !sidebarEl.classList.contains('-translate-x-full');
+                sidebarEl.classList.toggle('-translate-x-full', isOpen);
+                sidebarBackdrop.classList.toggle('hidden', isOpen);
+            } else {
+                document.body.classList.toggle('sidebar-collapsed');
+            }
+        });
+        sidebarBackdrop.addEventListener('click', () => {
+            sidebarEl.classList.add('-translate-x-full');
+            sidebarBackdrop.classList.add('hidden');
+        });
+        sidebarEl.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', () => {
+                if (window.innerWidth < 1024) {
+                    sidebarEl.classList.add('-translate-x-full');
+                    sidebarBackdrop.classList.add('hidden');
+                }
+            });
+        });
 
+        // --- Helpers ---
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+        function emptyStats() {
+            return { reports: 0, death: 0, home: 0, admit: 0, refer: 0, total: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0 };
+        }
+        function parseDMY(str) {
+            const p = str.split('/');
+            if (p.length !== 3) return null;
+            return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+        }
+        function shortThai(d) {
+            return `${d.getDate()} ${TH_MONTHS[d.getMonth()]} ${String(d.getFullYear() + 543).slice(-2)}`;
+        }
+        function ds2label(ds) {
+            const d = parseDMY(ds);
+            return d ? `${d.getDate()} ${TH_MONTHS[d.getMonth()]}` : ds.substring(0, 5);
+        }
+        function findKey(row, keywords) {
+            return Object.keys(row).find(k => keywords.some(kw => k.toLowerCase().includes(kw.toLowerCase())));
+        }
+        function normalizeSeverity(raw) {
+            const s = (raw || '').trim().toUpperCase();
+            const m = s.match(/L([1-5])/);
+            return m ? `L${m[1]}` : '';
+        }
+        function severityBadge(sev) {
+            const map = {
+                L1: 'bg-red-100 text-red-700 border-red-200',
+                L2: 'bg-pink-100 text-pink-700 border-pink-200',
+                L3: 'bg-amber-100 text-amber-800 border-amber-200',
+                L4: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+                L5: 'bg-slate-100 text-slate-600 border-slate-200'
+            };
+            if (!sev || !map[sev]) return '<span class="text-slate-400 text-xs">-</span>';
+            return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${map[sev]}">${sev}</span>`;
+        }
+        function truncate(text, max = 32) {
+            text = (text || '').trim();
+            return text.length > max ? text.slice(0, max - 1) + '…' : text;
+        }
+
+        // --- Init Tabs ---
         function initTabs() {
             const tabsContainer = document.getElementById('dateTabs');
             if (!tabsContainer) return;
-
             const allBtn = tabsContainer.querySelector('[data-date="all"]');
             tabsContainer.innerHTML = '';
             tabsContainer.appendChild(allBtn);
@@ -304,29 +662,29 @@
 
             TARGET_DATES.forEach(date => {
                 const btn = document.createElement('button');
-                btn.className = 'tab-item px-5 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap text-slate-500 hover:bg-slate-300/30';
-                btn.textContent = date.substring(0, 5); 
+                btn.type = 'button';
+                btn.className = 'tab-item px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:bg-slate-100';
+                btn.textContent = ds2label(date);
                 btn.setAttribute('data-date', date);
                 btn.onclick = () => switchView(date);
                 tabsContainer.appendChild(btn);
             });
         }
 
+        // --- Fetch & Parse ---
         async function fetchData() {
             toggleLoading(true);
             document.getElementById('errorBox').classList.add('hidden');
-            
             try {
-                const response = await fetch(CSV_URL);
+                const response = await fetch(CSV_URL, { cache: 'no-store' });
                 if (!response.ok) throw new Error('Network Error');
                 const text = await response.text();
-                
                 rawDataStore = parseCSV(text);
                 if (rawDataStore.length === 0) throw new Error('No Data Found');
-                
+
                 processData(rawDataStore);
                 renderDangerBanner();
-            renderView();
+                renderView();
             } catch (e) {
                 console.error(e);
                 document.getElementById('errorBox').classList.remove('hidden');
@@ -338,61 +696,30 @@
         function parseCSV(text) {
             const lines = text.split(/\r?\n/);
             if (lines.length < 2) return [];
-            
-            // Handle CSV quoting correctly
             const parseLine = (line) => {
                 const result = [];
                 let cell = '';
                 let inQuotes = false;
                 for (let i = 0; i < line.length; i++) {
-                    const char = line[i];
-                    if (char === '"') inQuotes = !inQuotes;
-                    else if (char === ',' && !inQuotes) {
+                    const ch = line[i];
+                    if (ch === '"') {
+                        if (inQuotes && line[i + 1] === '"') { cell += '"'; i++; }
+                        else inQuotes = !inQuotes;
+                    } else if (ch === ',' && !inQuotes) {
                         result.push(cell.trim());
                         cell = '';
-                    } else cell += char;
+                    } else cell += ch;
                 }
                 result.push(cell.trim());
                 return result;
             };
-
-            const headers = parseLine(lines[0]);
-            return lines.slice(1).filter(l => l.trim()).map(line => {
+            const headers = parseLine(lines[0]).map(h => h.replace(/"/g, ''));
+            return lines.slice(1).filter(l => l.trim()).map((line, idx) => {
                 const values = parseLine(line);
-                const obj = {};
-                headers.forEach((h, i) => {
-                    obj[h.replace(/"/g, '')] = (values[i] || '').replace(/"/g, '');
-                });
+                const obj = { _seq: idx };
+                headers.forEach((h, i) => { obj[h] = (values[i] || '').replace(/"/g, ''); });
                 return obj;
             });
-        }
-
-        function findKey(row, keywords) {
-            return Object.keys(row).find(k => 
-                keywords.some(kw => k.toLowerCase().includes(kw.toLowerCase()))
-            );
-        }
-
-        function normalizeSeverity(raw) {
-            const s = (raw || '').trim().toUpperCase();
-            const m = s.match(/L([1-5])/);
-            return m ? `L${m[1]}` : '';
-        }
-
-        function severityBadge(sev) {
-            const map = {
-                L1: 'bg-red-100 text-red-700 border-red-200',
-                L2: 'bg-pink-100 text-pink-700 border-pink-200',
-                L3: 'bg-amber-100 text-amber-800 border-amber-200',
-                L4: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-                L5: 'bg-slate-100 text-slate-600 border-slate-200'
-            };
-            if (!sev || !map[sev]) return '<span class="text-slate-400 text-xs">-</span>';
-            return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${map[sev]}">${sev}</span>`;
-        }
-
-        function emptyStats() {
-            return { reports: 0, death: 0, home: 0, admit: 0, refer: 0, total: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0 };
         }
 
         function isNoIncidentRow(row) {
@@ -411,19 +738,19 @@
             data.forEach(row => {
                 const dKey = findKey(row, ['วันที่', 'date', 'วัน']);
                 const rawDate = row[dKey] || '';
-                
-                // Normalizing date to match target (handling leading zeros)
                 const matchedDate = TARGET_DATES.find(td => {
                     const parts = td.split('/');
                     const rParts = rawDate.split('/');
                     if (rParts.length < 3) return false;
-                    return parseInt(parts[0]) === parseInt(rParts[0]) && 
-                           parseInt(parts[1]) === parseInt(rParts[1]) && 
-                           parts[2] === rParts[2];
+                    let ry = parseInt(rParts[2], 10);
+                    if (ry > 2400) ry -= 543;
+                    return parseInt(parts[0], 10) === parseInt(rParts[0], 10) &&
+                           parseInt(parts[1], 10) === parseInt(rParts[1], 10) &&
+                           parseInt(parts[2], 10) === ry;
                 });
 
                 if (matchedDate) {
-                    row._matchedDate = matchedDate; // Cache for filtering
+                    row._matchedDate = matchedDate;
                     row._noIncident = isNoIncidentRow(row);
                     dailyStatsStore[matchedDate].reports++;
                     overallStatsStore.reports++;
@@ -435,7 +762,6 @@
 
                     const oKey = findKey(row, ['ผลการรักษา', 'สถานะ', 'outcome', 'status']);
                     const val = (row[oKey] || '').toLowerCase();
-                    
                     let type = '';
                     if (val.includes('ตาย') || val.includes('เสีย') || val.includes('dead')) type = 'death';
                     else if (val.includes('กลับบ้าน') || val.includes('d/c') || val.includes('home')) type = 'home';
@@ -446,6 +772,7 @@
                         dailyStatsStore[matchedDate][type]++;
                         overallStatsStore[type]++;
                     }
+
                     const sKey = findKey(row, ['ระดับความรุนแรง', 'ระดับ', 'severity', 'triage']);
                     const sev = normalizeSeverity(sKey ? row[sKey] : '');
                     row._severity = sev;
@@ -453,149 +780,320 @@
                         dailyStatsStore[matchedDate][sev]++;
                         overallStatsStore[sev]++;
                     }
+
                     dailyStatsStore[matchedDate].total++;
                     overallStatsStore.total++;
                 }
             });
         }
 
+        // --- Render ---
         function renderView() {
             const stats = (currentView === 'all') ? overallStatsStore : dailyStatsStore[currentView];
-            
-            // Update Numbers
-            document.getElementById('totalInjuries').innerText = stats.total.toLocaleString();
-            document.getElementById('totalDeath').innerText = stats.death.toLocaleString();
-            document.getElementById('totalHome').innerText = stats.home.toLocaleString();
-            document.getElementById('totalAdmit').innerText = stats.admit.toLocaleString();
-            document.getElementById('totalRefer').innerText = stats.refer.toLocaleString();
+            const viewDateText = currentView === 'all' ? 'ยอดรวมสะสม 7 วัน' : `ข้อมูลวันที่ ${shortThai(parseDMY(currentView))}`;
+
+            document.getElementById('totalInjuries').textContent = stats.total.toLocaleString();
+            document.getElementById('totalReports').textContent = stats.reports.toLocaleString();
+            document.getElementById('kpiTotal').textContent = stats.total.toLocaleString();
+            document.getElementById('kpiTotalSub').textContent = viewDateText;
+            document.getElementById('totalHome').textContent = stats.home.toLocaleString();
+            document.getElementById('totalAdmitRefer').textContent = (stats.admit + stats.refer).toLocaleString();
+            document.getElementById('admitReferBreakdown').textContent = `Admit ${stats.admit} · ส่งต่อ ${stats.refer}`;
+            document.getElementById('totalDeath').textContent = stats.death.toLocaleString();
+
+            document.getElementById('subHome').textContent = stats.home.toLocaleString();
+            document.getElementById('subAdmit').textContent = stats.admit.toLocaleString();
+            document.getElementById('subRefer').textContent = stats.refer.toLocaleString();
+            document.getElementById('subDeath').textContent = stats.death.toLocaleString();
+
             ['L1', 'L2', 'L3', 'L4', 'L5'].forEach(lvl => {
                 const el = document.getElementById(`sev${lvl}`);
-                if (el) el.innerText = (stats[lvl] || 0).toLocaleString();
+                if (el) el.textContent = (stats[lvl] || 0).toLocaleString();
             });
 
-            document.getElementById('viewLabel').innerText = currentView === 'all' ? 'ยอดรวมสะสม 7 วัน' : `ข้อมูลวันที่ ${currentView}`;
-            document.getElementById('chartSubLabel').innerText = currentView === 'all' ? '(สะสมทั้งหมด)' : `(${currentView})`;
-            document.getElementById('tableDateLabel').innerText = currentView === 'all' ? 'แสดงข้อมูลทั้งหมด 7 วัน' : `ข้อมูลเฉพาะวันที่ ${currentView}`;
+            document.getElementById('viewLabel').textContent = viewDateText;
+            document.getElementById('chartSubLabel').textContent = currentView === 'all' ? '(สะสมทั้งหมด 7 วัน)' : `(${shortThai(parseDMY(currentView))})`;
+            document.getElementById('tableDateLabel').textContent = currentView === 'all' ? 'แสดงข้อมูลทั้งหมด 7 วัน (เรียงจากล่าสุด)' : `ข้อมูลเฉพาะวันที่ ${shortThai(parseDMY(currentView))}`;
 
+            renderTimeline();
             renderTable();
             updateCharts(stats);
         }
 
+        function renderTimeline() {
+            const container = document.getElementById('recentTimeline');
+            const rows = rawDataStore
+                .filter(r => r._matchedDate && (currentView === 'all' || r._matchedDate === currentView))
+                .slice()
+                .sort((a, b) => {
+                    const ta = parseDMY(a._matchedDate)?.getTime() || 0;
+                    const tb = parseDMY(b._matchedDate)?.getTime() || 0;
+                    if (tb !== ta) return tb - ta;
+                    return b._seq - a._seq;
+                })
+                .slice(0, 7);
+
+            if (rows.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">ยังไม่มีรายงานในช่วงที่เลือก</p>';
+                return;
+            }
+
+            container.innerHTML = rows.map(r => {
+                const tKey = findKey(r, ['เวลา', 'time']);
+                const lKey = findKey(r, ['สถานที่', 'location']);
+                const nKey = findKey(r, ['ชื่อ', 'name']);
+                const resKey = findKey(r, ['ผลการรักษา', 'outcome']);
+                const repKey = findKey(r, ['ผู้รายงาน', 'reporter']);
+
+                const res = (r[resKey] || '').toLowerCase();
+                let bg = 'bg-brand-600', icon = '•';
+                if (r._noIncident) { bg = 'bg-slate-400'; icon = '✓'; }
+                else if (res.includes('ตาย') || res.includes('เสีย') || r._severity === 'L1') { bg = 'bg-red-600'; icon = '!'; }
+                else if (r._severity === 'L2') { bg = 'bg-pink-600'; icon = '!'; }
+                else if (res.includes('admit') || res.includes('ส่งต่อ')) { bg = 'bg-blue-600'; icon = '+'; }
+                else if (r._severity === 'L3') { bg = 'bg-amber-500'; icon = '•'; }
+
+                const title = r._noIncident ? 'ไม่มีเหตุในเวร' : truncate(r[lKey] || 'ไม่ระบุสถานที่', 30);
+                const sub = r._noIncident
+                    ? `รายงานโดย ${r[repKey] || '-'}`
+                    : `${truncate(r[nKey] || '-', 18)} · ${r[resKey] || '-'}`;
+
+                return `
+                    <div class="timeline-item flex items-start gap-3">
+                        <div class="w-14 shrink-0 text-right pt-0.5">
+                            <div class="text-[11px] font-semibold text-slate-600">${escapeHtml(ds2label(r._matchedDate))}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(r[tKey] && r[tKey] !== '-' ? r[tKey] : '')}</div>
+                        </div>
+                        <div class="relative flex flex-col items-center shrink-0">
+                            <span class="w-7 h-7 rounded-full ${bg} text-white text-xs font-bold flex items-center justify-center shadow-sm z-10">${icon}</span>
+                            <span class="timeline-line"></span>
+                        </div>
+                        <div class="flex-1 min-w-0 pb-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(title)}</span>
+                                ${r._severity ? severityBadge(r._severity) : ''}
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(sub)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function renderTable() {
-            let html = '';
-            let count = 0;
             const tbody = document.getElementById('detailTableBody');
+            const q = searchQuery.toLowerCase().trim();
 
-            rawDataStore.forEach(row => {
-                // Modified filter: Ensure record belongs to the surveillance period
-                // only show rows that have a matched target date and exclude "ไม่มีเหตุในเวร"
-                if (!row._matchedDate || row._noIncident) return; 
+            const filtered = rawDataStore
+                .filter(row => {
+                    if (!row._matchedDate || row._noIncident) return false;
+                    if (currentView !== 'all' && row._matchedDate !== currentView) return false;
+                    if (severityFilter && row._severity !== severityFilter) return false;
+                    if (q) {
+                        const hay = Object.values(row).join(' ').toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                })
+                .slice()
+                .sort((a, b) => {
+                    const ta = parseDMY(a._matchedDate)?.getTime() || 0;
+                    const tb = parseDMY(b._matchedDate)?.getTime() || 0;
+                    if (tb !== ta) return tb - ta;
+                    return b._seq - a._seq;
+                });
 
-                if (currentView === 'all' || row._matchedDate === currentView) {
-                    const nKey = findKey(row, ['ชื่อ', 'name']);
-                    const name = row[nKey] || '-';
-                    
-                    // Search Filter
-                    if (searchQuery && !name.includes(searchQuery)) return;
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-10 text-center text-slate-400">ไม่พบข้อมูลผู้ป่วยที่ตรงกับเงื่อนไข</td></tr>';
+                document.getElementById('rowCount').textContent = '0 รายการ';
+                return;
+            }
 
-                    const tKey = findKey(row, ['เวลา', 'time']);
-                    const lKey = findKey(row, ['สถานที่', 'location']);
-                    const vKey = findKey(row, ['พาหนะผู้บาดเจ็บ', 'vehicle']);
-                    const oKey = findKey(row, ['คู่กรณี', 'opponent']);
-                    const resKey = findKey(row, ['ผลการรักษา', 'outcome']);
-                    
-                    const res = (row[resKey] || '').toLowerCase();
-                    let badge = '<span class="px-2 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-bold uppercase">Unknown</span>';
-                    if (res.includes('ตาย') || res.includes('เสีย')) badge = '<span class="status-badge px-2 py-1 bg-red-100 text-red-600 border border-red-200 rounded-lg text-[10px] font-bold uppercase">DEATH</span>';
-                    else if (res.includes('กลับ')) badge = '<span class="status-badge px-2 py-1 bg-green-100 text-green-600 border border-green-200 rounded-lg text-[10px] font-bold uppercase">D/C</span>';
-                    else if (res.includes('admit')) badge = '<span class="status-badge px-2 py-1 bg-blue-100 text-blue-600 border border-blue-200 rounded-lg text-[10px] font-bold uppercase">ADMIT</span>';
-                    else if (res.includes('ส่งต่อ')) badge = '<span class="status-badge px-2 py-1 bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-lg text-[10px] font-bold uppercase">REFER</span>';
+            tbody.innerHTML = filtered.map(row => {
+                const nKey = findKey(row, ['ชื่อ', 'name']);
+                const tKey = findKey(row, ['เวลา', 'time']);
+                const lKey = findKey(row, ['สถานที่', 'location']);
+                const vKey = findKey(row, ['พาหนะผู้บาดเจ็บ', 'vehicle']);
+                const oKey = findKey(row, ['คู่กรณี', 'opponent']);
+                const resKey = findKey(row, ['ผลการรักษา', 'outcome']);
 
-                    html += `
-                        <tr class="hover:bg-slate-50/80 transition-all border-b border-slate-50">
-                            <td class="px-6 py-4">
-                                <div class="font-bold text-slate-800">${row._matchedDate || '-'}</div>
-                                <div class="text-[10px] text-slate-400 font-bold">${row[tKey] || ''}</div>
-                            </td>
-                            <td class="px-6 py-4 font-bold text-slate-700">${name}</td>
-                            <td class="px-6 py-4 text-slate-500 text-xs leading-relaxed max-w-[180px] truncate">${row[lKey] || '-'}</td>
-                            <td class="px-6 py-4">
-                                <span class="bg-brand-50 text-brand-700 px-2 py-1 rounded-lg text-[10px] font-bold border border-brand-100">${row[vKey] || '-'}</span>
-                            </td>
-                            <td class="px-6 py-4 text-slate-500 text-xs">${row[oKey] || '-'}</td>
-                            <td class="px-6 py-4">${severityBadge(row._severity)}</td>
-                            <td class="px-6 py-4">${badge}</td>
-                        </tr>
-                    `;
-                    count++;
-                }
-            });
+                const res = (row[resKey] || '').toLowerCase();
+                let pill = 'bg-slate-100 text-slate-600';
+                let label = row[resKey] || '-';
+                if (res.includes('ตาย') || res.includes('เสีย')) { pill = 'bg-red-100 text-red-700'; }
+                else if (res.includes('กลับ')) { pill = 'bg-emerald-100 text-emerald-700'; }
+                else if (res.includes('admit')) { pill = 'bg-blue-100 text-blue-700'; }
+                else if (res.includes('ส่งต่อ')) { pill = 'bg-violet-100 text-violet-700'; }
 
-            tbody.innerHTML = html || '<tr><td colspan="7" class="px-6 py-12 text-center text-slate-400">ไม่พบข้อมูลที่ค้นหา</td></tr>';
-            document.getElementById('rowCount').innerText = `${count} รายการ`;
+                return `
+                    <tr class="hover:bg-brand-50/40 transition-colors">
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <div class="font-semibold text-slate-800 text-xs">${escapeHtml(shortThai(parseDMY(row._matchedDate)))}</div>
+                            <div class="text-[11px] text-slate-400">${escapeHtml(row[tKey] || '-')}</div>
+                        </td>
+                        <td class="py-3 px-3 font-medium text-slate-800 text-xs sm:text-sm">${escapeHtml(row[nKey] || '-')}</td>
+                        <td class="py-3 px-3 text-slate-600 text-xs max-w-[200px] truncate" title="${escapeHtml(row[lKey] || '-')}">${escapeHtml(row[lKey] || '-')}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full text-[11px] font-semibold border border-brand-100">${escapeHtml(row[vKey] || '-')}</span>
+                            <div class="text-[10px] text-slate-400 mt-0.5">คู่กรณี: ${escapeHtml(row[oKey] || '-')}</div>
+                        </td>
+                        <td class="py-3 px-3 text-center whitespace-nowrap">${severityBadge(row._severity)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap"><span class="px-2.5 py-1 text-[11px] font-semibold rounded-full ${pill}">${escapeHtml(label)}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('rowCount').textContent = `${filtered.length.toLocaleString()} รายการ`;
         }
 
         function updateCharts(stats) {
             const ctxDaily = document.getElementById('dailyChart').getContext('2d');
-            const ctxOutcome = document.getElementById('outcomeChart').getContext('2d');
+            const labels = TARGET_DATES.map(ds2label);
+            const totals = TARGET_DATES.map(d => dailyStatsStore[d].total);
+            const severes = TARGET_DATES.map(d => dailyStatsStore[d].admit + dailyStatsStore[d].refer + dailyStatsStore[d].death);
 
             if (dailyChartInstance) dailyChartInstance.destroy();
             dailyChartInstance = new Chart(ctxDaily, {
                 type: 'bar',
                 data: {
-                    labels: TARGET_DATES.map(d => d.substring(0, 5)),
-                    datasets: [{
-                        label: 'ผู้บาดเจ็บ',
-                        data: TARGET_DATES.map(d => dailyStatsStore[d].total),
-                        backgroundColor: TARGET_DATES.map(d => d === currentView ? '#0d9488' : '#e2e8f0'),
-                        borderRadius: 10,
-                        hoverBackgroundColor: '#0f766e'
-                    }]
+                    labels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'ผู้ประสบเหตุ',
+                            data: totals,
+                            backgroundColor: TARGET_DATES.map(d => (currentView === 'all' || d === currentView) ? '#0f766e' : '#cbd5e1'),
+                            borderRadius: 8,
+                            barPercentage: 0.55,
+                            order: 2
+                        },
+                        {
+                            type: 'line',
+                            label: 'Admit / ส่งต่อ / เสียชีวิต',
+                            data: severes,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.16)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#f59e0b',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 1.5,
+                            order: 1
+                        }
+                    ]
                 },
                 options: {
+                    responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: { label: (it) => ` ${it.dataset.label}: ${it.parsed.y} ราย` }
+                        }
+                    },
                     scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8' }, grid: { borderDash: [5, 5], color: '#f1f5f9' } },
-                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                        y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, color: '#94a3b8' }, grid: { color: '#f1f5f9' }, border: { display: false } },
+                        x: { grid: { display: false }, border: { display: false }, ticks: { color: '#64748b', font: { size: 11, weight: '600' } } }
                     }
                 }
             });
 
+            renderDonut(stats);
+        }
+
+        function renderDonut(stats) {
+            const ctxOutcome = document.getElementById('outcomeChart').getContext('2d');
+            const titleEl = document.getElementById('donutTitle');
+            const legendEl = document.getElementById('donutLegend');
+
+            let segments = [];
+            if (currentDonutMode === 'severity') {
+                titleEl.textContent = 'สัดส่วนระดับความรุนแรง';
+                segments = [
+                    { label: 'L1 วิกฤต', value: stats.L1 || 0, color: '#dc2626' },
+                    { label: 'L2 ฉุกเฉิน', value: stats.L2 || 0, color: '#db2777' },
+                    { label: 'L3 เร่งด่วน', value: stats.L3 || 0, color: '#f59e0b' },
+                    { label: 'L4 ไม่รุนแรง', value: stats.L4 || 0, color: '#059669' },
+                    { label: 'L5 ทั่วไป', value: stats.L5 || 0, color: '#64748b' }
+                ].filter(s => s.value > 0);
+            } else {
+                titleEl.textContent = 'สัดส่วนผลการรักษา';
+                segments = [
+                    { label: 'กลับบ้าน', value: stats.home || 0, color: '#0f766e' },
+                    { label: 'Admit', value: stats.admit || 0, color: '#3b82f6' },
+                    { label: 'ส่งต่อ', value: stats.refer || 0, color: '#8b5cf6' },
+                    { label: 'เสียชีวิต', value: stats.death || 0, color: '#ef4444' }
+                ].filter(s => s.value > 0);
+            }
+
+            const isEmpty = segments.length === 0;
+            if (isEmpty) segments = [{ label: 'ไม่มีเหตุ', value: 1, color: '#e2e8f0' }];
+
+            const total = isEmpty ? 0 : segments.reduce((s, x) => s + x.value, 0);
             if (outcomeChartInstance) outcomeChartInstance.destroy();
             outcomeChartInstance = new Chart(ctxOutcome, {
                 type: 'doughnut',
                 data: {
-                    labels: ['เสียชีวิต', 'กลับบ้าน', 'Admit', 'ส่งต่อ'],
+                    labels: segments.map(s => s.label),
                     datasets: [{
-                        data: [stats.death, stats.home, stats.admit, stats.refer],
-                        backgroundColor: ['#ef4444', '#22c55e', '#3b82f6', '#f59e0b'],
-                        borderWidth: 0,
-                        hoverOffset: 10
+                        data: segments.map(s => s.value),
+                        backgroundColor: segments.map(s => s.color),
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
                     }]
                 },
                 options: {
+                    responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '70%',
+                    cutout: '66%',
                     plugins: {
-                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { family: 'Noto Sans Thai', size: 11 } } }
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: !isEmpty,
+                            backgroundColor: '#1e293b',
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (it) => {
+                                    const pct = total ? ((it.parsed / total) * 100).toFixed(1) : 0;
+                                    return ` ${it.label}: ${it.parsed} ราย (${pct}%)`;
+                                }
+                            }
+                        }
                     }
                 }
             });
-        }
 
+            if (isEmpty) {
+                legendEl.className = 'pt-3 border-t border-slate-100 text-center text-xs text-slate-400';
+                legendEl.textContent = 'ยังไม่มีผู้ประสบเหตุในช่วงที่เลือก';
+                return;
+            }
+
+            const shown = segments.slice(0, 4);
+            legendEl.className = `grid gap-2 pt-3 border-t border-slate-100 text-center ${shown.length === 4 ? 'grid-cols-4' : (shown.length === 2 ? 'grid-cols-2' : (shown.length === 1 ? 'grid-cols-1' : 'grid-cols-3'))}`;
+            legendEl.innerHTML = shown.map(s => {
+                const pct = total ? Math.round((s.value / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="text-lg font-bold text-slate-800">${pct}%</div>
+                        <div class="inline-flex items-center gap-1 text-[11px] text-slate-500 mt-0.5">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${s.color}"></span>
+                            <span class="truncate">${escapeHtml(s.label)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
         // --- 7 วันอันตราย : แจ้งเตือนรายงานรายวัน ---
-        const FORM_LINK = 'AccidentReportForm.html';
-        const TH_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-
-        function parseDMY(str) {
-            const p = str.split('/');
-            if (p.length !== 3) return null;
-            return new Date(parseInt(p[2],10), parseInt(p[1],10)-1, parseInt(p[0],10));
-        }
-        function shortThai(d) { return `${d.getDate()} ${TH_MONTHS[d.getMonth()]} ${String(d.getFullYear()+543).slice(-2)}`; }
-
         function renderDangerBanner() {
             const el = document.getElementById('dangerAlert');
             if (!el) return;
@@ -604,7 +1102,7 @@
             const start = parseDMY(TARGET_DATES[0]);
             const end = parseDMY(TARGET_DATES[TARGET_DATES.length - 1]);
             const totalDays = TARGET_DATES.length;
-            const todayKey = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth()+1).padStart(2, '0')}/${today.getFullYear()}`;
+            const todayKey = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
             const todayStats = dailyStatsStore[todayKey];
             const inPeriod = t0 >= start && t0 <= end;
 
@@ -614,11 +1112,11 @@
             let boxHtml = '';
 
             if (t0 < start) {
-                const left = Math.round((start - t0)/86400000);
+                const left = Math.round((start - t0) / 86400000);
                 badgeTxt = `ยังไม่เริ่ม · อีก ${left} วัน`;
                 boxHtml = `<span class="text-lg leading-none">ℹ️</span><div>7 วันอันตรายเริ่มวันที่ <b>${shortThai(start)}</b> — รายงานรายวันจะเริ่มแจ้งเตือนเมื่อถึงช่วงเฝ้าระวัง</div>`;
             } else if (inPeriod) {
-                const dayNo = Math.round((t0 - start)/86400000) + 1;
+                const dayNo = Math.round((t0 - start) / 86400000) + 1;
                 badgeCls = 'bg-brand-50 text-brand-700 border-brand-100';
                 badgeTxt = `วันที่ ${dayNo} / ${totalDays}`;
                 if (!todayStats || todayStats.reports === 0) {
@@ -648,27 +1146,34 @@
                 if (isToday && !reported) cls = 'bg-red-50 border-red-300 text-red-700';
                 if (isToday && reported) cls = 'bg-emerald-50 border-emerald-300 text-emerald-800';
                 chips += `
-                    <div class="rounded-xl border p-2 text-center ${cls} ${isToday ? 'ring-2 ring-offset-1 ring-brand-500' : ''}">
-                        <div class="text-[10px] font-semibold uppercase tracking-wide">${isToday ? 'วันนี้' : ds.substring(0,5)}</div>
+                    <button type="button" data-chip-date="${ds}" class="rounded-xl border p-2 text-center transition-transform hover:-translate-y-0.5 ${cls} ${isToday ? 'ring-2 ring-offset-1 ring-brand-500' : ''}">
+                        <div class="text-[10px] font-semibold uppercase tracking-wide">${isToday ? 'วันนี้' : ds2label(ds)}</div>
                         <div class="text-xl font-bold leading-tight mt-0.5">${reported ? st.total : (isPast ? '✕' : '–')}</div>
                         <div class="text-[10px] opacity-80">${reported ? (st.total === 0 ? 'ไม่มีเหตุ' : 'ราย') : (isPast ? 'ไม่ส่ง' : 'ยังไม่ถึง')}</div>
-                    </div>`;
+                    </button>`;
             });
 
             el.innerHTML = `
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-5">
+                <div class="glass-card rounded-2xl p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-bold flex items-center gap-2"><span class="w-1.5 h-6 bg-brand-600 rounded-full inline-block"></span>รายงานรายวัน · 7 วันอันตราย</h2>
-                            <p class="text-xs text-slate-500 mt-1">ช่วงเฝ้าระวัง ${shortThai(start)} – ${shortThai(end)} (${totalDays} วัน)</p>
+                            <h2 class="text-base font-bold flex items-center gap-2 text-slate-800">
+                                <span class="w-1.5 h-5 bg-brand-600 rounded-full inline-block"></span>
+                                รายงานรายวัน · 7 วันอันตราย
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">ช่วงเฝ้าระวัง ${shortThai(start)} – ${shortThai(end)} (${totalDays} วัน) · คลิกวันที่เพื่อดูเจาะจง</p>
                         </div>
-                        <span class="px-3 py-1.5 rounded-full text-xs font-bold border ${badgeCls}">${badgeTxt}</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeCls}">${badgeTxt}</span>
                     </div>
-                    <div class="mt-4 rounded-xl p-4 flex items-start gap-3 text-sm leading-relaxed border ${boxCls}">${boxHtml}</div>
-                    <div class="mt-4 grid grid-cols-4 sm:grid-cols-7 gap-2">${chips}</div>
+                    <div class="mt-3.5 rounded-xl p-3.5 flex items-start gap-3 text-sm leading-relaxed border ${boxCls}">${boxHtml}</div>
+                    <div class="mt-3.5 grid grid-cols-4 sm:grid-cols-7 gap-2">${chips}</div>
                 </div>`;
 
-            // ติดเครื่องหมายในแท็บวันที่
+            el.querySelectorAll('[data-chip-date]').forEach(btn => {
+                btn.addEventListener('click', () => switchView(btn.getAttribute('data-chip-date')));
+            });
+
+            // Update date tab checkmarks
             document.querySelectorAll('.tab-item[data-date]').forEach(btn => {
                 const d = btn.getAttribute('data-date');
                 if (d === 'all') return;
@@ -677,8 +1182,6 @@
                 btn.textContent = ds2label(d) + (rep ? ' ✓' : (parseDMY(d) < t0 ? ' ✕' : ''));
             });
         }
-
-        function ds2label(ds) { return ds.substring(0,5); }
 
         function switchView(view) {
             currentView = view;
@@ -693,18 +1196,53 @@
         }
 
         // --- Event Listeners ---
-        
-        document.getElementById('refreshBtn').onclick = fetchData;
-        
-        document.getElementById('tableSearch').oninput = (e) => {
+        document.getElementById('refreshBtn').addEventListener('click', fetchData);
+        document.getElementById('tableSearch').addEventListener('input', (e) => {
             searchQuery = e.target.value;
             renderTable();
-        };
+        });
+        document.getElementById('severityFilter').addEventListener('change', (e) => {
+            severityFilter = e.target.value;
+            renderTable();
+        });
+        document.getElementById('clearFilterBtn').addEventListener('click', () => {
+            searchQuery = '';
+            severityFilter = '';
+            document.getElementById('tableSearch').value = '';
+            document.getElementById('severityFilter').value = '';
+            renderTable();
+        });
 
-        window.onload = () => {
+        document.querySelectorAll('.sev-pick-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lvl = btn.getAttribute('data-sev-pick');
+                severityFilter = severityFilter === lvl ? '' : lvl;
+                document.getElementById('severityFilter').value = severityFilter;
+                renderTable();
+                document.getElementById('section-patients').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        const btnTreat = document.getElementById('donutModeTreat');
+        const btnSev = document.getElementById('donutModeSev');
+        const setDonutMode = (mode) => {
+            currentDonutMode = mode;
+            btnTreat.className = mode === 'treatment'
+                ? 'px-2.5 py-1 rounded-full bg-brand-700 text-white transition-colors'
+                : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-colors';
+            btnSev.className = mode === 'severity'
+                ? 'px-2.5 py-1 rounded-full bg-brand-700 text-white transition-colors'
+                : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-colors';
+            const stats = (currentView === 'all') ? overallStatsStore : dailyStatsStore[currentView];
+            renderDonut(stats);
+        };
+        btnTreat.addEventListener('click', () => setDonutMode('treatment'));
+        btnSev.addEventListener('click', () => setDonutMode('severity'));
+
+        window.addEventListener('DOMContentLoaded', () => {
             initTabs();
             fetchData();
-        };
+        });
     </script>
 </body>
 </html>
